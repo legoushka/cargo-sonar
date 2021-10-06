@@ -1,3 +1,5 @@
+use std::convert::TryFrom;
+
 use cargo_metadata::Message::{self, *};
 use serde::Serialize;
 
@@ -72,7 +74,7 @@ pub struct Issue {
     secondary_locations: Vec<Location>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Default, Serialize)]
 pub struct Issues {
     issues: Vec<Issue>,
 }
@@ -91,7 +93,23 @@ impl std::iter::FromIterator<Issue> for Issues {
     }
 }
 
-impl std::convert::TryFrom<Message> for Issue {
+impl std::iter::IntoIterator for Issues {
+    type Item = Issue;
+
+    type IntoIter = std::vec::IntoIter<Self::Item>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.issues.into_iter()
+    }
+}
+
+impl Extend<Issue> for Issues {
+    fn extend<T: IntoIterator<Item = Issue>>(&mut self, iter: T) {
+        self.issues.extend(iter.into_iter())
+    }
+}
+
+impl TryFrom<Message> for Issue {
     type Error = String;
     fn try_from(message: Message) -> Result<Self, Self::Error> {
         if let CompilerMessage(message) = message {
@@ -134,5 +152,11 @@ impl std::convert::TryFrom<Message> for Issue {
         } else {
             Err("bla".to_string())
         }
+    }
+}
+
+impl From<rustsec::report::Report> for Issues {
+    fn from(_: rustsec::report::Report) -> Self {
+        Self::default()
     }
 }

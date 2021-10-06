@@ -77,6 +77,12 @@ pub struct Issues {
     issues: Vec<Issue>,
 }
 
+impl Issues {
+    pub fn len(&self) -> usize {
+        self.issues.len()
+    }
+}
+
 impl std::iter::FromIterator<Issue> for Issues {
     fn from_iter<T: IntoIterator<Item = Issue>>(iter: T) -> Self {
         Self {

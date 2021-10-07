@@ -1,43 +1,17 @@
+mod audit;
+use crate::audit::Audit;
+mod clippy;
+use crate::clippy::Clippy;
 mod sonar;
-use sonar::{Issue, Issues};
+use crate::sonar::Issues;
 
-use std::{
-    convert::TryFrom,
-    io::{BufRead as _, BufReader},
-    process::{Command, Stdio},
-};
+use std::convert::TryInto;
 
 fn main() {
     println!("running clippy");
-    let clippy_cmd = Command::new("cargo")
-        .arg("clippy")
-        .arg("--message-format=json")
-        .stdout(Stdio::piped())
-        .spawn()
-        .expect("failed to execute 'cargo clippy'");
-    let clippy_issues: Issues = clippy_cmd
-        .stdout
-        .into_iter()
-        .flat_map(|stdout| BufReader::new(stdout).lines())
-        .flatten()
-        .flat_map(|line| serde_json::from_str::<cargo_metadata::Message>(&line))
-        .flat_map(Issue::try_from)
-        .collect();
+    let clippy_issues: Issues = Clippy.try_into().unwrap();
     println!("running audit");
-    let audit_cmd = Command::new("cargo")
-        .arg("audit")
-        .arg("--json")
-        .stdout(Stdio::piped())
-        .spawn()
-        .expect("failed to execute 'cargo audit'");
-    let audit_issues: Issues = audit_cmd
-        .stdout
-        .map(|stdout| {
-            serde_json::from_reader::<_, rustsec::report::Report>(stdout)
-                .expect("failed to be parsed as a 'rustsec::report::Report'")
-        })
-        .map(Issues::from)
-        .unwrap_or_default();
+    let audit_issues: Issues = Audit.try_into().unwrap();
     let mut issues = clippy_issues;
     issues.extend(audit_issues);
     let file = std::fs::File::create("sonar.json").unwrap();

@@ -12,6 +12,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "anyhow"
+version = "1.0.44"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "61604a8f862e1d5c3229fdd78f8b02c68dcf73a4c4b05fd636d12240aaa242c1"
+
+[[package]]
 name = "autocfg"
 version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -57,10 +63,13 @@ dependencies = [
 name = "cargo-sonar"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "cargo_metadata",
  "rustsec",
  "serde",
  "serde_json",
+ "skip_error",
+ "thiserror",
  "tracing",
  "tracing-subscriber",
 ]
@@ -500,6 +509,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "740223c51853f3145fe7c90360d2d4232f2b62e3449489c207eccde818979982"
 dependencies = [
  "lazy_static",
+]
+
+[[package]]
+name = "skip_error"
+version = "3.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0a17bb801cb94f28c0885ef79ca5b412519ab95e6bfd3160506d5e84570d5173"
+dependencies = [
+ "tracing",
 ]
 
 [[package]]

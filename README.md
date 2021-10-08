@@ -5,7 +5,8 @@
 # TODO
 
 - [X] add `tracing` for logging
-- [ ] add a good error handling with `anyhow` (or `eyre`?)
+- [X] add a good error handling with `anyhow` (or `eyre`?)
+- [ ] change error handling from 'anyhow' to 'eyre' for coloration and nice report
 - [ ] add transformation for `cargo-audit`
 - [ ] add `cargo-outdated` parsing
 - [ ] call automatically `sonar-scanner`

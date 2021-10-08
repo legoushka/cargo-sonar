@@ -5,7 +5,7 @@ use tracing::{debug, info, trace};
 pub struct Audit;
 
 impl std::convert::TryInto<Issues> for Audit {
-    type Error = std::io::Error;
+    type Error = anyhow::Error;
 
     fn try_into(self) -> Result<Issues, Self::Error> {
         trace!("prepare `cargo clippy` command");

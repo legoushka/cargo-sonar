@@ -109,7 +109,7 @@ impl TryFrom<Message> for Issue {
 }
 
 impl std::convert::TryInto<Issues> for Clippy {
-    type Error = anyhow::Error;
+    type Error = eyre::Error;
 
     fn try_into(self) -> Result<Issues, Self::Error> {
         trace!("prepare `cargo clippy` command");

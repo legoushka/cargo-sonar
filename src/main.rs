@@ -5,7 +5,7 @@ use crate::clippy::Clippy;
 mod sonar;
 use crate::sonar::Issues;
 
-use anyhow::{Context as _, Result};
+use eyre::{Context as _, Result};
 use std::convert::TryInto;
 use tracing::{info, Level};
 use tracing_subscriber::{prelude::*, EnvFilter};
@@ -31,6 +31,7 @@ fn init_tracer() {
 
 fn main() -> Result<()> {
     init_tracer();
+    color_eyre::install()?;
     let clippy_issues: Issues = Clippy.try_into()?;
     let audit_issues: Issues = Audit.try_into()?;
     let mut issues = clippy_issues;

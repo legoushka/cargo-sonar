@@ -1,6 +1,6 @@
-use std::process::{Command, Stdio};
-
 use crate::sonar::Issues;
+use std::process::{Command, Stdio};
+use tracing::{debug, info, trace};
 
 pub struct Audit;
 
@@ -8,12 +8,15 @@ impl std::convert::TryInto<Issues> for Audit {
     type Error = std::io::Error;
 
     fn try_into(self) -> Result<Issues, Self::Error> {
-        let audit_cmd = Command::new("cargo")
-            .arg("audit")
+        trace!("prepare `cargo clippy` command");
+        let mut cmd = Command::new("cargo");
+        cmd.arg("audit")
             .arg("--json")
             .stdout(Stdio::piped())
-            .spawn()?;
-        let issues: Issues = audit_cmd
+            .stderr(Stdio::null());
+        debug!("execute `{:?}`", cmd);
+        let issues: Issues = cmd
+            .spawn()?
             .stdout
             .map(|stdout| {
                 serde_json::from_reader::<_, rustsec::report::Report>(stdout)
@@ -21,6 +24,7 @@ impl std::convert::TryInto<Issues> for Audit {
             })
             .map(Issues::from)
             .unwrap_or_default();
+        info!("{} sonar issues created", issues.len());
         Ok(issues)
     }
 }

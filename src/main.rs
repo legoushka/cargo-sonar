@@ -1,12 +1,11 @@
 mod audit;
-use crate::audit::Audit;
+mod cargo;
 mod clippy;
-use crate::clippy::Clippy;
 mod sonar;
-use crate::sonar::Issues;
+use crate::{audit::Audit, cargo::CargoRanges, clippy::Clippy, sonar::Issues};
 
 use eyre::{Context as _, Result};
-use std::convert::TryInto;
+use std::convert::{TryFrom, TryInto};
 use tracing::{info, Level};
 use tracing_subscriber::{prelude::*, EnvFilter};
 
@@ -32,6 +31,8 @@ fn init_tracer() {
 fn main() -> Result<()> {
     init_tracer();
     color_eyre::install()?;
+    let cargo_ranges =
+        CargoRanges::try_from(std::env::current_dir()?.join("Cargo.toml").as_path())?;
     let clippy_issues: Issues = Clippy.try_into()?;
     let audit_issues: Issues = Audit.try_into()?;
     let mut issues = clippy_issues;

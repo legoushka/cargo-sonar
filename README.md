@@ -9,10 +9,10 @@
 - [X] change error handling from 'anyhow' to 'eyre' for coloration and nice report
 - [ ] add transformation for `cargo-audit`
 - [ ] add `cargo-outdated` parsing
-- [ ] call automatically `sonar-scanner`
+- [ ] call automatically `sonar-scanner`?
 - [ ] check for presence of binaries (`cargo-clippy`, `cargo-audit`, `cargo-outdated`, `sonar-scanner`)
 - [ ] add CI
 - [ ] open-source the project
-- [ ] publish the binary on crates.io
+- [ ] publish the binary on crates.io (see with `cargo-release`)
 - [ ] add a `Dockerfile` (for Github Actions, see below)
 - [ ] create a Github Action (see [Docker Github Action](https://docs.github.com/en/actions/creating-actions/creating-a-docker-container-action))

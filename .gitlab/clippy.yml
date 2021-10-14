@@ -1,11 +1,6 @@
-image: rust:latest
-
-install:
+clippy:
+  stage: quality
   script:
     - rustup component add clippy
-    
-clippy:
-  needs:
-    - install
-  script:
-    - cargo clippy --all-features -- --deny warnings
+    - cargo clippy --all-features --all-targets -- --deny warnings
+  

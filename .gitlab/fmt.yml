@@ -1,0 +1,5 @@
+format:
+  stage: quality
+  script:
+    - rustup component add rustfmt
+    - cargo fmt --all -- --check

@@ -33,13 +33,18 @@ fn main() -> Result<()> {
     color_eyre::install()?;
     let cargo_ranges =
         CargoRanges::try_from(std::env::current_dir()?.join("Cargo.toml").as_path())?;
-    let clippy_issues: Issues = Clippy.try_into()?;
-    let audit_issues: Issues = Audit.try_into()?;
+    let clippy_issues: Issues = Clippy::new().try_into()?;
+    let audit_issues: Issues = Audit::new(&cargo_ranges).try_into()?;
+
     let mut issues = clippy_issues;
     issues.extend(audit_issues);
+
     let file = std::fs::File::create("sonar.json").context("failed to create 'sonar.json' file")?;
     info!("{} sonar issues created", issues.len());
-    serde_json::to_writer_pretty(file, &issues)
-        .context("failed to write sonar issues to 'sonar.json' file")?;
+    #[cfg(not(debug_assertions))]
+    let writer = serde_json::to_writer;
+    #[cfg(debug_assertions)]
+    let writer = serde_json::to_writer_pretty;
+    writer(file, &issues).context("failed to write sonar issues to 'sonar.json' file")?;
     Ok(())
 }

@@ -108,6 +108,12 @@ impl TryFrom<Message> for Issue {
     }
 }
 
+impl Clippy {
+    pub fn new() -> Self {
+        Self
+    }
+}
+
 impl std::convert::TryInto<Issues> for Clippy {
     type Error = eyre::Error;
 

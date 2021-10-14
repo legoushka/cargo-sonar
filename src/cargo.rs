@@ -9,16 +9,17 @@ use std::{
     collections::BTreeMap,
     fs::File,
     io::{BufRead as _, BufReader},
-    path::Path,
+    path::{Path, PathBuf},
 };
 use tracing::{debug, instrument, trace};
 
 #[derive(Debug)]
 pub struct CargoRanges {
-    manifest: Manifest,
+    pub cargo_path: PathBuf,
+    pub manifest: Manifest,
     // key is the name of the dependency
     // tuple are text ranges for (dependency-name, dependency-version)
-    dependencies: BTreeMap<String, (TextRange, Option<TextRange>)>,
+    pub dependencies: BTreeMap<String, (TextRange, Option<TextRange>)>,
 }
 
 impl std::convert::TryFrom<&Path> for CargoRanges {
@@ -61,7 +62,7 @@ impl std::convert::TryFrom<&Path> for CargoRanges {
                     // version = "1.0"
                     // ```
                     let pattern = format!(
-                        "^(?P<name>{})\\s+=.*(?P<version>{})",
+                        "^(?P<name>{})\\s+=.*\"(?P<version>{})\"",
                         name_pattern, version_pattern,
                     );
                     let pattern = Regex::new(&pattern)?;
@@ -79,7 +80,7 @@ impl std::convert::TryFrom<&Path> for CargoRanges {
                                 start_line: line_num,
                                 end_line: line_num,
                                 start_column: name_match.start(),
-                                end_column: name_match.end() - 1,
+                                end_column: name_match.end(),
                             };
                             if let Some(version_match) = capture.name("version") {
                                 trace!("found text ranges dependency's version");
@@ -87,7 +88,7 @@ impl std::convert::TryFrom<&Path> for CargoRanges {
                                     start_line: line_num,
                                     end_line: line_num,
                                     start_column: version_match.start(),
-                                    end_column: version_match.end() - 1,
+                                    end_column: version_match.end(),
                                 };
                                 dependencies.insert(name, (name_range, Some(version_range)));
                             } else {
@@ -98,6 +99,7 @@ impl std::convert::TryFrom<&Path> for CargoRanges {
                 }
             }
             Ok(Self {
+                cargo_path,
                 manifest,
                 dependencies,
             })

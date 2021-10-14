@@ -17,7 +17,7 @@ pub enum IssueType {
     Vulnerability,
     CodeSmell,
 }
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TextRange {
     pub start_line: usize,
@@ -76,11 +76,5 @@ impl std::iter::IntoIterator for Issues {
 impl Extend<Issue> for Issues {
     fn extend<T: IntoIterator<Item = Issue>>(&mut self, iter: T) {
         self.issues.extend(iter.into_iter())
-    }
-}
-
-impl From<rustsec::report::Report> for Issues {
-    fn from(_: rustsec::report::Report) -> Self {
-        Self::default()
     }
 }

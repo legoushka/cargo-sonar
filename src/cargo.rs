@@ -32,7 +32,7 @@ impl std::convert::TryFrom<&Path> for CargoRanges {
         let source_path = cargo_path
             .parent()
             .ok_or_else(|| eyre!("failed to find source's folder of the manifest file"))?;
-        let source_id = SourceId::for_path(&source_path).map_err(|e| eyre!(e))?;
+        let source_id = SourceId::for_path(source_path).map_err(|e| eyre!(e))?;
         let (manifest, _) = cargo::util::toml::read_manifest(&cargo_path, source_id, &config)?;
         debug!("manifest file parsed");
         if let EitherManifest::Real(manifest) = manifest {

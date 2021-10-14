@@ -1,0 +1,17 @@
+stages:
+  - quality
+
+image: rust:latest
+
+format:
+  stage: quality
+  script:
+    - rustup component add rustfmt
+    - cargo fmt --all -- --check
+
+clippy:
+  stage: quality
+  script:
+    - rustup component add clippy
+    - cargo clippy --all-features --all-targets -- --deny warnings
+  

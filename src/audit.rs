@@ -19,7 +19,7 @@ impl<'ranges> Audit<'ranges> {
         Self { cargo_ranges }
     }
 
-    fn into_issue(&self, vulnerability: &Vulnerability) -> Issue {
+    fn to_issue(&self, vulnerability: &Vulnerability) -> Issue {
         let advisory = &vulnerability.advisory;
         let rule_id = Some(advisory.id.to_string());
         let message = format!(
@@ -63,12 +63,12 @@ impl<'ranges> Audit<'ranges> {
             secondary_locations,
         }
     }
-    pub fn into_issues(&self, report: Report) -> Issues {
+    pub fn to_issues(&self, report: Report) -> Issues {
         report
             .vulnerabilities
             .list
             .iter()
-            .map(|vulnerability| self.into_issue(vulnerability))
+            .map(|vulnerability| self.to_issue(vulnerability))
             .collect()
     }
 }
@@ -90,7 +90,7 @@ impl std::convert::TryInto<Issues> for Audit<'_> {
             std::io::Read::read_to_string(&mut stdout, &mut output)?;
             let report = serde_json::from_str::<Report>(&output)
                 .context("failed to be parsed as a 'rustsec::report::Report'")?;
-            self.into_issues(report)
+            self.to_issues(report)
         } else {
             Issues::default()
         };

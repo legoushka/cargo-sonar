@@ -12,6 +12,8 @@ pub enum Severity {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+// NOTE: `Bug` is not yet used but is a valid value for the Sonar generic issue format
+#[allow(dead_code)]
 pub enum IssueType {
     Bug,
     Vulnerability,

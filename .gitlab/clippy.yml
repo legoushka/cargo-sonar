@@ -1,0 +1,11 @@
+image: rust:latest
+
+install:
+  script:
+    - rustup component add clippy
+    
+clippy:
+  needs:
+    - install
+  script:
+    - cargo clippy --all-features -- --deny warnings

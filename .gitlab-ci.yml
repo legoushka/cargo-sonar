@@ -6,3 +6,4 @@ image: rust:latest
 include:
   - .gitlab/fmt.yml
   - .gitlab/clippy.yml
+  - .gitlab/cocogitto.yml

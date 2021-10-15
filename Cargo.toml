@@ -3,6 +3,7 @@ name = "cargo-sonar"
 version = "0.1.0"
 authors = ["woshilapin <woshilapin@tuziwo.info>"]
 edition = "2018"
+license = "MIT"
 description = "Helper to transform reports from Rust tooling for code quality, into valid Sonar report"
 documentation = "https://docs.rs/cargo-sonar"
 readme = "README.md"

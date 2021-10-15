@@ -12,7 +12,7 @@
 - [ ] add `cargo-deny` parsing
 - [ ] call automatically `sonar-scanner`?
 - [ ] check for presence of binaries (`cargo-clippy`, `cargo-audit`, `cargo-outdated`, `sonar-scanner`)
-- [ ] add CI
+- [X] add CI
 - [ ] open-source the project
 - [ ] publish the binary on crates.io (see with `cargo-release`)
 - [ ] use `cargo-chef` to speed up the Docker image's build (https://windsoilder.github.io/writing_dockerfile_in_rust_project.html)

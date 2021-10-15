@@ -1,0 +1,3 @@
+# gitlab is not really supported,
+# but URL is similar and this should do the trick
+github = "https://gitlab.com/woshilapin/cargo-sonar/-"

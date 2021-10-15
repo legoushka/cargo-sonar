@@ -4,6 +4,6 @@ stages:
 image: rust:latest
 
 include:
-  - .gitlab/fmt.yml
-  - .gitlab/clippy.yml
-  - .gitlab/cocogitto.yml
+  - .gitlab/format.yml
+  - .gitlab/lint.yml
+  - .gitlab/conventional-commit.yml

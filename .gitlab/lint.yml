@@ -1,4 +1,4 @@
-clippy:
+lint:
   stage: quality
   script:
     - rustup component add clippy

@@ -7,3 +7,4 @@ include:
   - .gitlab/format.yml
   - .gitlab/lint.yml
   - .gitlab/conventional-commit.yml
+  - .gitlab/typos.yml

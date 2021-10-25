@@ -18,3 +18,4 @@
 - [ ] use `cargo-chef` to speed up the Docker image's build (https://windsoilder.github.io/writing_dockerfile_in_rust_project.html)
 - [ ] add a `Dockerfile` (for Github Actions, see below)
 - [ ] create a Github Action (see [Docker Github Action](https://docs.github.com/en/actions/creating-actions/creating-a-docker-container-action))
+- [ ] add documentation about how to use this tool (README and rustdocs)

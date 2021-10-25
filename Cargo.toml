@@ -2,7 +2,8 @@
 name = "cargo-sonar"
 version = "0.1.0"
 authors = ["woshilapin <woshilapin@tuziwo.info>"]
-edition = "2018"
+edition = "2021"
+rust-version = "1.56"
 license = "MIT"
 description = "Helper to transform reports from Rust tooling for code quality, into valid Sonar report"
 documentation = "https://docs.rs/cargo-sonar"
@@ -11,7 +12,6 @@ homepage = "https://gitlab.com/woshilapin/cargo-sonar"
 repository = "https://gitlab.com/woshilapin/cargo-sonar"
 keywords = ["cargo", "cli", "sonar"]
 categories = ["command-line-utilities", "development-tools"]
-resolver = "2"
 
 [dependencies]
 cargo = "0.56"

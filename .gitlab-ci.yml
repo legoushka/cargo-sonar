@@ -16,3 +16,4 @@ include:
   - .gitlab/typos.yml
   - .gitlab/tag.yml
   - .gitlab/cargo-publish.yml
+  - .gitlab/oci-image.yml

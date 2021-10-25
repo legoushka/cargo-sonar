@@ -14,7 +14,7 @@ keywords = ["cargo", "cli", "sonar"]
 categories = ["command-line-utilities", "development-tools"]
 
 [dependencies]
-cargo = "0.56"
+cargo = "0.57"
 cargo_metadata = "0.14.0"
 color-eyre = "0.5"
 eyre = "0.6"

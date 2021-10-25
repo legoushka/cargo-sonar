@@ -1,3 +1,6 @@
 # gitlab is not really supported,
 # but URL is similar and this should do the trick
 github = "https://gitlab.com/woshilapin/cargo-sonar/-"
+pre_bump_hooks = [
+    "sed --in-place --regexp-extended '0,/^version = / { s/\"[0-9.]+\"/\"{{version}}\"/ }' Cargo.toml"
+]

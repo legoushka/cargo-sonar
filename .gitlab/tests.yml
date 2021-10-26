@@ -1,0 +1,5 @@
+tests:
+  stage: test
+  script:
+    - cargo test --all-features --all-targets
+  

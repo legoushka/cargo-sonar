@@ -1,5 +1,6 @@
 stages:
   - quality
+  - test
   - release
 
 image: rust:latest
@@ -9,6 +10,7 @@ include:
   - .gitlab/lint.yml
   - .gitlab/conventional-commit.yml
   - .gitlab/typos.yml
+  - .gitlab/tests.yml
   - .gitlab/tag.yml
   - .gitlab/cargo-publish.yml
   - .gitlab/oci-image.yml

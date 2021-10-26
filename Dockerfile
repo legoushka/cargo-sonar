@@ -1,4 +1,4 @@
-FROM clux/muslrust:1.56.0 AS chef
+FROM docker.io/clux/muslrust:1.56.0 AS chef
 RUN cargo install cargo-chef
 
 WORKDIR /src

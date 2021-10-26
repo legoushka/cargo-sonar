@@ -26,3 +26,6 @@ skip_error = { version = "3.1", features = ["tracing"] }
 thiserror = "1.0"
 tracing = { version = "0.1", features = ["log", "release_max_level_info"] }
 tracing-subscriber = "0.2"
+
+[dev-dependencies]
+tempfile = "3.2"

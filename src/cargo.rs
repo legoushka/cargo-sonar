@@ -109,3 +109,40 @@ impl TryFrom<&Path> for CargoRanges {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::CargoRanges;
+
+    #[test]
+    fn parse_manifest() {
+        let temp_dir = tempfile::tempdir().unwrap();
+        let manifest_path = temp_dir.path().join("Cargo.toml");
+        let mut manifest_file = std::fs::File::create(&manifest_path).unwrap();
+        let manifest_content = b"[package]
+name = \"test\"
+version = \"0.0.0\"
+[lib]
+path = \"src/lib.rs\"
+[dependencies]
+my-dep = \"0.1.2\"";
+        std::io::Write::write(&mut manifest_file, manifest_content).unwrap();
+
+        let cargo_ranges = CargoRanges::try_from(manifest_path.as_path()).unwrap();
+
+        assert_eq!(cargo_ranges.cargo_path, manifest_path);
+        assert_eq!(cargo_ranges.dependencies.len(), 1);
+        assert!(cargo_ranges.dependencies.contains_key("my-dep"));
+        let range = cargo_ranges.dependencies.get("my-dep").unwrap();
+        let name_range = &range.0;
+        let version_range = range.1.as_ref().unwrap();
+        assert_eq!(name_range.start_line, 7);
+        assert_eq!(name_range.end_line, 7);
+        assert_eq!(name_range.start_column, 0);
+        assert_eq!(name_range.end_column, 6);
+        assert_eq!(version_range.start_line, 7);
+        assert_eq!(version_range.end_line, 7);
+        assert_eq!(version_range.start_column, 10);
+        assert_eq!(version_range.end_column, 15);
+    }
+}

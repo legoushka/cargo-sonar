@@ -5,7 +5,6 @@ use cargo_metadata::{
 };
 use skip_error::SkipError as _;
 use std::{
-    convert::TryFrom,
     io::{BufRead as _, BufReader},
     process::{Command, Stdio},
 };

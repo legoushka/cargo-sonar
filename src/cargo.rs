@@ -22,7 +22,7 @@ pub struct CargoRanges {
     pub dependencies: BTreeMap<String, (TextRange, Option<TextRange>)>,
 }
 
-impl std::convert::TryFrom<&Path> for CargoRanges {
+impl TryFrom<&Path> for CargoRanges {
     type Error = eyre::Error;
 
     #[instrument(level = "debug")]

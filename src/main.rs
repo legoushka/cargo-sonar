@@ -5,7 +5,6 @@ mod sonar;
 use crate::{audit::Audit, cargo::CargoRanges, clippy::Clippy, sonar::Issues};
 
 use eyre::{Context as _, Result};
-use std::convert::{TryFrom, TryInto};
 use tracing::{info, Level};
 use tracing_subscriber::{prelude::*, EnvFilter};
 

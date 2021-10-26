@@ -57,7 +57,7 @@ impl Issues {
     }
 }
 
-impl std::iter::FromIterator<Issue> for Issues {
+impl FromIterator<Issue> for Issues {
     fn from_iter<T: IntoIterator<Item = Issue>>(iter: T) -> Self {
         Self {
             issues: iter.into_iter().collect(),
@@ -65,7 +65,7 @@ impl std::iter::FromIterator<Issue> for Issues {
     }
 }
 
-impl std::iter::IntoIterator for Issues {
+impl IntoIterator for Issues {
     type Item = Issue;
 
     type IntoIter = std::vec::IntoIter<Self::Item>;

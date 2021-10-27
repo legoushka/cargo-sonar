@@ -1,11 +1,10 @@
-use std::process::{Command, Stdio};
-
 use crate::{
     cargo::CargoRanges,
     sonar::{Issue, IssueType, Issues, Location, Severity, TextRange},
 };
 use eyre::{Context, Result};
 use rustsec::{Report, Vulnerability};
+use std::process::{Command, Stdio};
 use tracing::{debug, error, info, trace};
 
 const AUDIT_ENGINE: &str = "audit";
@@ -19,6 +18,8 @@ impl<'ranges> Audit<'ranges> {
         Self { cargo_ranges }
     }
 
+    // FIXME: reporting on 'Cargo.toml' is a bad idea because the vulnerability might exist on a nested dependency
+    // it might be possible to use 'Cargo.lock' instead (or use 'cargo-deny' to obtain a graph of dependency and find the root dependency)
     fn to_issue(&self, vulnerability: &Vulnerability) -> Issue {
         let advisory = &vulnerability.advisory;
         let rule_id = Some(advisory.id.to_string());
@@ -78,6 +79,7 @@ impl std::convert::TryInto<Issues> for Audit<'_> {
 
     fn try_into(self) -> Result<Issues> {
         trace!("prepare `cargo clippy` command");
+        // FIXME: replace with 'cargo-deny' which provides more functionalities and a graph of dependencies
         let mut cmd = Command::new("cargo");
         cmd.arg("audit")
             .arg("--json")

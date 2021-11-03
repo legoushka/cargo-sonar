@@ -7,9 +7,3 @@ codegen-units = 1
 debug = 0
 incremental = false
 lto = "fat"
-
-[target.x86_64-unknown-linux-gnu]
-# Should speed up the link step by using `lld` instead of the venerable `ld`
-rustflags = [
-  "-C", "link-arg=-fuse-ld=lld",
-]

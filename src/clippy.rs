@@ -5,15 +5,18 @@ use cargo_metadata::{
 };
 use skip_error::SkipError as _;
 use std::{
+    fs::File,
     io::{BufRead as _, BufReader},
-    process::{Command, Stdio},
+    path::PathBuf,
 };
-use tracing::{debug, info, trace};
+use tracing::{error, info};
 
 const CLIPPY_ENGINE: &str = "clippy";
 
 #[derive(Debug)]
-pub struct Clippy;
+pub struct Clippy {
+    json: PathBuf,
+}
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -108,8 +111,11 @@ impl TryFrom<Message> for Issue {
 }
 
 impl Clippy {
-    pub fn new() -> Self {
-        Self
+    pub fn new<P>(json: P) -> Self
+    where
+        P: Into<PathBuf>,
+    {
+        Self { json: json.into() }
     }
 }
 
@@ -117,21 +123,10 @@ impl std::convert::TryInto<Issues> for Clippy {
     type Error = eyre::Error;
 
     fn try_into(self) -> Result<Issues, Self::Error> {
-        trace!("prepare `cargo clippy` command");
-        let mut cmd = Command::new("cargo");
-        cmd.arg("clippy")
-            .arg("--message-format=json")
-            .arg("--")
-            .arg("--warn")
-            .arg("clippy::pedantic")
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null());
-        debug!("execute `{:?}`", cmd);
-        let issues: Issues = cmd
-            .spawn()?
-            .stdout
-            .into_iter()
-            .flat_map(|stdout| BufReader::new(stdout).lines())
+        let file = File::open(&self.json)?;
+        let reader = BufReader::new(file);
+        let issues: Issues = reader
+            .lines()
             .flatten()
             .flat_map(|line| serde_json::from_str::<cargo_metadata::Message>(&line))
             .map(Issue::try_from)

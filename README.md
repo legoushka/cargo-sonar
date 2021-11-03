@@ -2,6 +2,19 @@
 
 `cargo-sonar` help you to use the tools of the Rust community and report the information to Sonarcloud (or Sonarqube). You can even set it up in a Continuous Integration so this report is automatically forwarded to Sonar.
 
+# Supported tools
+## `clippy`
+
+```
+cargo clippy --message-format=json -- --warn clippy::pedantic > clippy.json
+```
+
+## `cargo-audit`
+
+```
+cargo audit --json > audit.json
+```
+
 # TODO
 
 - [X] add `tracing` for logging

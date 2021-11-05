@@ -1,6 +1,0 @@
-lint:
-  stage: quality
-  script:
-    - rustup component add clippy
-    - cargo clippy --all-features --all-targets -- --deny warnings
-  

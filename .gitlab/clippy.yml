@@ -1,0 +1,10 @@
+clippy:
+  stage: quality
+  script:
+    - rustup component add clippy
+    - cargo clippy --all-features --all-targets -- --deny warnings
+    - cargo clippy --all-features --all-targets --message-format=json -- --warn clippy::pedantic > clippy.json || exit 0
+  artifacts:
+    paths:
+      - clippy.json
+  

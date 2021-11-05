@@ -7,6 +7,7 @@ image: rust:latest
 
 include:
   - .gitlab/format.yml
+  - .gitlab/audit.yml
   - .gitlab/clippy.yml
   - .gitlab/conventional-commit.yml
   - .gitlab/typos.yml

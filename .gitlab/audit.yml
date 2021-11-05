@@ -1,0 +1,9 @@
+audit:
+  stage: quality
+  image: docker.io/dbrgn/cargo-audit:latest
+  script:
+    - cargo audit --json > audit.json || exit 0
+  artifacts:
+    paths:
+      - audit.json
+  

@@ -1,0 +1,25 @@
+cargo-sonar:
+  stage: release
+  needs:
+    - job: audit
+      artifacts: true
+    - job: clippy
+      artifacts: true
+  artifacts:
+    paths:
+      - sonar.json
+  script:
+    - cargo run
+  
+sonar:
+  stage: release
+  image: docker.io/sonarsource/sonar-scanner-cli:latest
+  needs:
+    - job: cargo-sonar
+      artifacts: true
+  variables:
+    SONAR_LOGIN: $SONAR_TOKEN
+  script:
+    - git fetch --unshallow
+    - sonar-scanner
+     

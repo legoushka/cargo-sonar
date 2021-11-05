@@ -15,6 +15,7 @@ include:
   # stage test
   - .gitlab/tests.yml
   # stage release
-  - .gitlab/tag.yml
   - .gitlab/cargo-publish.yml
   - .gitlab/oci-image.yml
+  - .gitlab/sonar.yml
+  - .gitlab/tag.yml

@@ -6,12 +6,15 @@ stages:
 image: rust:latest
 
 include:
-  - .gitlab/format.yml
+  # stage quality
   - .gitlab/audit.yml
   - .gitlab/clippy.yml
   - .gitlab/conventional-commit.yml
+  - .gitlab/format.yml
   - .gitlab/typos.yml
+  # stage test
   - .gitlab/tests.yml
+  # stage release
   - .gitlab/tag.yml
   - .gitlab/cargo-publish.yml
   - .gitlab/oci-image.yml

@@ -1,7 +1,9 @@
 stages:
   - quality
+  - build
   - test
   - release
+  - deploy
 
 image: rust:latest
 

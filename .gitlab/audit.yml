@@ -2,6 +2,8 @@ audit:
   stage: quality
   image: docker.io/dbrgn/cargo-audit:latest
   script:
+    # we do not want to fail the pipeline with cargo audit,
+    # only produce the JSON output (will be reported to Sonar)
     - cargo audit --json > audit.json || exit 0
   artifacts:
     paths:

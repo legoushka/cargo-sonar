@@ -9,7 +9,7 @@ cargo-sonar:
     paths:
       - sonar.json
   script:
-    - cargo run
+    - cargo run -- --audit --clippy
   
 sonar:
   stage: release

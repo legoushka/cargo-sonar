@@ -2,10 +2,12 @@
 mod audit;
 #[cfg(feature = "audit")]
 mod cargo;
+mod cli;
 #[cfg(feature = "clippy")]
 mod clippy;
 mod sonar;
 
+use clap::Parser;
 use eyre::{Context as _, Result};
 use tracing::{info, Level};
 use tracing_subscriber::{prelude::*, EnvFilter};
@@ -32,6 +34,7 @@ fn init_tracer() {
 fn main() -> Result<()> {
     init_tracer();
     color_eyre::install()?;
+    let options = cli::Command::parse();
 
     #[cfg(feature = "audit")]
     let cargo_ranges = {
@@ -39,17 +42,18 @@ fn main() -> Result<()> {
         cargo::CargoRanges::try_from(cargo_toml.as_path())?
     };
     let mut sonar_report = sonar::Report::default();
-    #[cfg(feature = "clippy")]
-    {
-        use crate::clippy::Clippy;
-        let clippy_report: sonar::Report = Clippy::new("clippy.json").try_into()?;
-        sonar_report.extend(clippy_report);
-    }
     #[cfg(feature = "audit")]
-    {
+    if options.audit {
         use crate::audit::Audit;
-        let audit_report: sonar::Report = Audit::new("audit.json", &cargo_ranges).try_into()?;
+        let audit_report: sonar::Report =
+            Audit::new(options.audit_path, &cargo_ranges).try_into()?;
         sonar_report.extend(audit_report);
+    }
+    #[cfg(feature = "clippy")]
+    if options.clippy {
+        use crate::clippy::Clippy;
+        let clippy_report: sonar::Report = Clippy::new(options.clippy_path).try_into()?;
+        sonar_report.extend(clippy_report);
     }
     let file = std::fs::File::create("sonar.json").context("failed to create 'sonar.json' file")?;
     info!("{} sonar issues created", sonar_report.len());

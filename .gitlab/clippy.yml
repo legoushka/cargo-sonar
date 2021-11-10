@@ -5,9 +5,7 @@ clippy:
     - cargo clippy --all-features --all-targets -- --deny warnings
     # Do not want to fail that step, only produce the JSON output for Sonar
     - cargo clippy --all-features --all-targets --message-format=json -- --warn clippy::pedantic > clippy.json || exit 0
-  cache:
-    key: $CI_PIPELINE_ID
-    policy: push
+  artifacts:
     paths:
       - clippy.json
   

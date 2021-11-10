@@ -3,13 +3,9 @@ cargo-sonar:
   needs:
     - audit
     - clippy
-  cache:
-    key: $CI_PIPELINE_ID
-    policy: pull-push
+  artifacts:
     paths:
-      - audit.json # pull
-      - clippy.json # pull
-      - sonar.json # push
+      - sonar.json
   script:
     - ls -al
     - cargo run -- --audit --clippy
@@ -19,11 +15,6 @@ sonar:
   image: docker.io/sonarsource/sonar-scanner-cli:latest
   needs:
     - cargo-sonar
-  cache:
-    key: $CI_PIPELINE_ID
-    policy: pull
-    paths:
-      - sonar.json
   variables:
     SONAR_LOGIN: $SONAR_TOKEN
   script:

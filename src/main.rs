@@ -9,6 +9,8 @@ mod cli;
 mod clippy;
 mod sonar;
 
+use std::fs::File;
+
 use clap::Parser;
 use eyre::{Context as _, Result};
 use tracing::{info, Level};
@@ -40,7 +42,8 @@ fn main() -> Result<()> {
 
     #[cfg(feature = "audit")]
     let cargo_ranges = {
-        let cargo_toml = std::env::current_dir()?.join("Cargo.toml");
+        use std::env::current_dir;
+        let cargo_toml = current_dir()?.join("Cargo.toml");
         cargo::CargoRanges::try_from(cargo_toml.as_path())?
     };
     let mut sonar_report = sonar::Report::default();
@@ -57,7 +60,7 @@ fn main() -> Result<()> {
         let clippy_report: sonar::Report = Clippy::new(options.clippy_path).try_into()?;
         sonar_report.extend(clippy_report);
     }
-    let file = std::fs::File::create("sonar.json").context("failed to create 'sonar.json' file")?;
+    let file = File::create(options.sonar_path).context("failed to create 'sonar.json' file")?;
     info!("{} sonar issues created", sonar_report.len());
     #[cfg(not(debug_assertions))]
     let writer = serde_json::to_writer;

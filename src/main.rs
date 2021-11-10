@@ -2,7 +2,7 @@ mod audit;
 mod cargo;
 mod clippy;
 mod sonar;
-use crate::{audit::Audit, cargo::CargoRanges, clippy::Clippy, sonar::Issues};
+use crate::{audit::Audit, cargo::CargoRanges, clippy::Clippy, sonar::Report};
 
 use eyre::{Context as _, Result};
 use tracing::{info, Level};
@@ -32,8 +32,8 @@ fn main() -> Result<()> {
     color_eyre::install()?;
     let cargo_ranges =
         CargoRanges::try_from(std::env::current_dir()?.join("Cargo.toml").as_path())?;
-    let clippy_issues: Issues = Clippy::new("clippy.json").try_into()?;
-    let audit_issues: Issues = Audit::new("audit.json", &cargo_ranges).try_into()?;
+    let clippy_issues: Report = Clippy::new("clippy.json").try_into()?;
+    let audit_issues: Report = Audit::new("audit.json", &cargo_ranges).try_into()?;
 
     let mut issues = clippy_issues;
     issues.extend(audit_issues);

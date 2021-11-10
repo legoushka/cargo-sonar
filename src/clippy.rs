@@ -3,6 +3,7 @@ use cargo_metadata::{
     diagnostic::{DiagnosticLevel, DiagnosticSpan},
     Message,
 };
+use eyre::Context;
 use skip_error::SkipError as _;
 use std::{
     fs::File,
@@ -123,7 +124,12 @@ impl std::convert::TryInto<sonar::Report> for Clippy {
     type Error = eyre::Error;
 
     fn try_into(self) -> Result<sonar::Report, Self::Error> {
-        let file = File::open(&self.json)?;
+        let file = File::open(&self.json).with_context(|| {
+            format!(
+                "failed to open 'cargo-clippy' report from '{:?}' file",
+                self.json
+            )
+        })?;
         let reader = BufReader::new(file);
         let issues: sonar::Report = reader
             .lines()

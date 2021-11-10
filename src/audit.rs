@@ -82,7 +82,12 @@ impl std::convert::TryInto<sonar::Report> for Audit<'_> {
     type Error = eyre::Error;
 
     fn try_into(self) -> Result<sonar::Report> {
-        let file = File::open(&self.json)?;
+        let file = File::open(&self.json).with_context(|| {
+            format!(
+                "failed to open 'cargo-audit' report from '{:?}' file",
+                self.json
+            )
+        })?;
         let report = serde_json::from_reader::<_, Report>(file)
             .context("failed to be parsed as a 'rustsec::report::Report'")?;
         let issues = self.to_issues(report);

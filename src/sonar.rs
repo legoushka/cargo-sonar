@@ -2,6 +2,7 @@ use serde::Serialize;
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[allow(dead_code)]
 pub enum Severity {
     Blocker,
     Critical,
@@ -77,6 +78,6 @@ impl IntoIterator for Report {
 
 impl Extend<Issue> for Report {
     fn extend<T: IntoIterator<Item = Issue>>(&mut self, iter: T) {
-        self.issues.extend(iter.into_iter())
+        self.issues.extend(iter)
     }
 }

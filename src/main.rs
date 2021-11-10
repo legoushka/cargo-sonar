@@ -1,3 +1,5 @@
+#![doc = include_str!("../README.md")]
+
 #[cfg(feature = "audit")]
 mod audit;
 #[cfg(feature = "audit")]

@@ -1,9 +1,67 @@
 # cargo-sonar
 
-`cargo-sonar` help you to use the tools of the Rust community and report the information to Sonarcloud (or Sonarqube). You can even set it up in a Continuous Integration so this report is automatically forwarded to Sonar.
+`cargo-sonar` help you to use the tools of the Rust community and report the information to Sonarcloud (or Sonarqube).
+You can even set it up in a Continuous Integration so this report is automatically forwarded to Sonar.
+
+# Table of contents
+- [Installation](#installation)
+  - [From source](#from-source)
+  - [From crates.io](#from-cratesio)
+  - [From Docker/Podman](#from-dockerpodman)
+- [Use](#use)
+- [Supported tools](#supported-tools)
+  - [`clippy`](#cargo-clippy)
+  - [`audit`](#cargo-audit)
+- [Examples](#examples)
+- [Todo list](#todo-list)
+
+# Installation
+## From source
+
+```
+git clone https://gitlab.com/woshilapin/cargo-sonar
+cd cargo-sonar
+cargo install --path .
+cargo sonar --help
+```
+
+## From crates.io
+
+```
+cargo install cargo-sonar
+cargo sonar --help
+```
+
+## From Docker/Podman
+
+```
+export CONTAINER_ENGINE=docker # or CONTAINER_ENGINE=podman
+${CONTAINER_ENGINE} pull docker.io/woshilapin/cargo-sonar
+${CONTAINER_ENGINE} run docker.io/woshilapin/cargo-sonar --help
+```
+
+# Use
+
+`cargo-sonar` is only a tool to convert reports from other tools into Sonar compatible report (see [Supported tools](#supported-tools)).
+Once the Sonar report is generated, it can be sent to [sonarcloud.io](https://sonarcloud.io) or any [SonarQube](https://www.sonarqube.org/) instance with [`sonar-scanner`](https://docs.sonarqube.org/latest/analysis/scan/sonarscanner/).
+
+First generate a report from any [supported tool](#supported-tools), for example `clippy`.
+
+```
+cargo clippy --message-format > my-clippy-report.json
+```
+
+Then convert this report.
+
+```
+cargo sonar --clippy --clippy-path my-clippy-report.json
+```
+
+This creates a file `sonar.json`.
+You can now configure `sonar-scanner` with `sonar.externalIssuesReportPaths=sonar.json` in your `sonar-project.properties` file.
 
 # Supported tools
-## `clippy`
+## `cargo-clippy`
 
 ```
 cargo clippy --message-format=json -- --warn clippy::pedantic > clippy.json
@@ -15,20 +73,16 @@ cargo clippy --message-format=json -- --warn clippy::pedantic > clippy.json
 cargo audit --json > audit.json
 ```
 
-# TODO
+# Examples
 
-- [X] add `tracing` for logging
-- [X] add a good error handling with `anyhow` (or `eyre`?)
-- [X] change error handling from 'anyhow' to 'eyre' for coloration and nice report
-- [X] add transformation for `cargo-audit`
-- [ ] add `cargo-outdated` parsing
+The best example out there at the moment is the project `cargo-sonar` itself.
+In the CI, you can see the generation of the [`clippy` report](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/clippy.yml) and the [`audit` report](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/audit.yml).
+Then, `cargo sonar` is [executed](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/sonar.yml) followed by [`sonar-scanner`](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/sonar.yml) with the [`sonar-project.properties` configuration file](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/sonar-project.properties).
+The final result can be seen on [sonarcloud.io](https://sonarcloud.io/project/overview?id=woshilapin_cargo-sonar).
+
+# Todo list
+
 - [ ] add `cargo-deny` parsing
-- [ ] call automatically `sonar-scanner`?
-- [ ] check for presence of binaries (`cargo-clippy`, `cargo-audit`, `cargo-outdated`, `sonar-scanner`)
-- [X] add CI
-- [X] open-source the project
-- [ ] publish the binary on crates.io (see with `cargo-release`)
-- [ ] use `cargo-chef` to speed up the Docker image's build (https://windsoilder.github.io/writing_dockerfile_in_rust_project.html)
-- [ ] add a `Dockerfile` (for Github Actions, see below)
+- [ ] add `cargo-outdated` parsing
+- [ ] add `cargo-geiger` parsing
 - [ ] create a Github Action (see [Docker Github Action](https://docs.github.com/en/actions/creating-actions/creating-a-docker-container-action))
-- [ ] add documentation about how to use this tool (README and rustdocs)

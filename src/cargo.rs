@@ -1,8 +1,4 @@
 use crate::sonar::TextRange;
-use cargo::{
-    core::{source::SourceId, EitherManifest, Manifest},
-    util::config::Config,
-};
 use eyre::{bail, eyre};
 use regex::Regex;
 use std::{
@@ -14,28 +10,28 @@ use std::{
 use tracing::{debug, instrument, trace};
 
 #[derive(Debug)]
-pub struct CargoRanges {
+pub struct Manifest {
     pub cargo_path: PathBuf,
-    pub manifest: Manifest,
+    pub manifest: cargo::core::Manifest,
     // key is the name of the dependency
     // tuple are text ranges for (dependency-name, dependency-version)
     pub dependencies: BTreeMap<String, (TextRange, Option<TextRange>)>,
 }
 
-impl TryFrom<&Path> for CargoRanges {
+impl TryFrom<&Path> for Manifest {
     type Error = eyre::Error;
 
     #[instrument(level = "debug")]
     fn try_from(cargo_path: &Path) -> Result<Self, Self::Error> {
         let cargo_path = cargo_path.canonicalize()?;
-        let config = Config::default().map_err(|e| eyre!(e))?;
+        let config = cargo::util::config::Config::default().map_err(|e| eyre!(e))?;
         let source_path = cargo_path
             .parent()
             .ok_or_else(|| eyre!("failed to find source's folder of the manifest file"))?;
-        let source_id = SourceId::for_path(source_path).map_err(|e| eyre!(e))?;
+        let source_id = cargo::core::SourceId::for_path(source_path).map_err(|e| eyre!(e))?;
         let (manifest, _) = cargo::util::toml::read_manifest(&cargo_path, source_id, &config)?;
         debug!("manifest file parsed");
-        if let EitherManifest::Real(manifest) = manifest {
+        if let cargo::core::EitherManifest::Real(manifest) = manifest {
             let mut dependencies = BTreeMap::new();
             let file = File::open(&cargo_path)?;
             let reader = BufReader::new(file);
@@ -112,7 +108,7 @@ impl TryFrom<&Path> for CargoRanges {
 
 #[cfg(test)]
 mod tests {
-    use super::CargoRanges;
+    use super::Manifest;
 
     #[test]
     fn parse_manifest() {
@@ -128,7 +124,7 @@ path = \"src/lib.rs\"
 my-dep = \"0.1.2\"";
         std::io::Write::write(&mut manifest_file, manifest_content).unwrap();
 
-        let cargo_ranges = CargoRanges::try_from(manifest_path.as_path()).unwrap();
+        let cargo_ranges = Manifest::try_from(manifest_path.as_path()).unwrap();
 
         assert_eq!(cargo_ranges.cargo_path, manifest_path);
         assert_eq!(cargo_ranges.dependencies.len(), 1);

@@ -41,17 +41,16 @@ fn main() -> Result<()> {
     let options = cli::Command::parse();
 
     #[cfg(feature = "audit")]
-    let cargo_ranges = {
+    let manifest = {
         use std::env::current_dir;
         let cargo_toml = current_dir()?.join("Cargo.toml");
-        cargo::CargoRanges::try_from(cargo_toml.as_path())?
+        cargo::Manifest::try_from(cargo_toml.as_path())?
     };
     let mut sonar_report = sonar::Report::default();
     #[cfg(feature = "audit")]
     if options.audit {
         use crate::audit::Audit;
-        let audit_report: sonar::Report =
-            Audit::new(options.audit_path, &cargo_ranges).try_into()?;
+        let audit_report: sonar::Report = Audit::new(options.audit_path, &manifest).try_into()?;
         sonar_report.extend(audit_report);
     }
     #[cfg(feature = "clippy")]

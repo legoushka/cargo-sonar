@@ -1,4 +1,4 @@
-use crate::{cargo::CargoRanges, sonar};
+use crate::{cargo::Manifest, sonar};
 use eyre::{Context, Result};
 use rustsec::{Report, Vulnerability};
 use std::{fs::File, path::PathBuf};
@@ -8,11 +8,11 @@ const AUDIT_ENGINE: &str = "audit";
 
 pub struct Audit<'ranges> {
     json: PathBuf,
-    cargo_ranges: &'ranges CargoRanges,
+    cargo_ranges: &'ranges Manifest,
 }
 
 impl<'ranges> Audit<'ranges> {
-    pub fn new<P>(json: P, cargo_ranges: &'ranges CargoRanges) -> Self
+    pub fn new<P>(json: P, cargo_ranges: &'ranges Manifest) -> Self
     where
         P: Into<PathBuf>,
     {

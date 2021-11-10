@@ -5,7 +5,9 @@ audit:
     # we do not want to fail the pipeline with cargo audit,
     # only produce the JSON output (will be reported to Sonar)
     - cargo audit --json > audit.json || exit 0
-  artifacts:
+  cache:
+    key: $CI_PIPELINE_ID
+    policy: push
     paths:
       - audit.json
   

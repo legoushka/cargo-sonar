@@ -1,13 +1,15 @@
 cargo-sonar:
   stage: release
   needs:
-    - job: audit
-      artifacts: true
-    - job: clippy
-      artifacts: true
-  artifacts:
+    - audit
+    - clippy
+  cache:
+    key: $CI_PIPELINE_ID
+    policy: pull-push
     paths:
-      - sonar.json
+      - audit.json # pull
+      - clippy.json # pull
+      - sonar.json # push
   script:
     - cargo run -- --audit --clippy
   
@@ -15,8 +17,12 @@ sonar:
   stage: release
   image: docker.io/sonarsource/sonar-scanner-cli:latest
   needs:
-    - job: cargo-sonar
-      artifacts: true
+    - cargo-sonar
+  cache:
+    key: $CI_PIPELINE_ID
+    policy: pull
+    paths:
+      - sonar.json
   variables:
     SONAR_LOGIN: $SONAR_TOKEN
   script:

@@ -11,6 +11,7 @@ cargo-sonar:
       - clippy.json # pull
       - sonar.json # push
   script:
+    - ls -al
     - cargo run -- --audit --clippy
   
 sonar:

@@ -30,6 +30,6 @@ tracing-subscriber = "0.2"
 tempfile = "3.2"
 
 [features]
-default = ["audit", "clippy"]
 audit = ["rustsec"]
 clippy = ["cargo_metadata"]
+default = ["audit", "clippy"]

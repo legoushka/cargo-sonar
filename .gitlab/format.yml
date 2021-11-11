@@ -8,6 +8,6 @@ toml-format:
   stage: quality
   script:
     - curl --location --output /tmp/cargo-tomlfmt.tar.gz https://github.com/tbrand/cargo-tomlfmt/releases/download/v0.1.4/cargo-tomlfmt-v0.1.4-x86_64-unknown-linux-musl.tar.gz
-    - tar --extract --verbose --gzip --file /tmp/cargo-tomlfmt.tar.gz --directory /usr/local/bin/ ./cargo-tomlfmt
+    - tar --extract --verbose --gzip --file /tmp/cargo-tomlfmt.tar.gz --directory /usr/local/bin/ cargo-tomlfmt
     # `--dryrun` actually returns an error code if not well-formatted
     - cargo tomlfmt --dryrun

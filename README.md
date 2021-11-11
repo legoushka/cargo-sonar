@@ -13,6 +13,10 @@ You can even set it up in a Continuous Integration so this report is automatical
   - [`clippy`](#cargo-clippy)
   - [`audit`](#cargo-audit)
 - [Examples](#examples)
+- [Release](#release)
+  - [Tagging](#tagging)
+  - [Package on crates.io](#package-on-cratesio)
+  - [Docker image](#docker-image)
 - [Todo list](#todo-list)
 
 # Installation
@@ -79,6 +83,35 @@ The best example out there at the moment is the project `cargo-sonar` itself.
 In the CI, you can see the generation of the [`clippy` report](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/clippy.yml) and the [`audit` report](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/audit.yml).
 Then, `cargo sonar` is [executed](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/sonar.yml) followed by [`sonar-scanner`](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/sonar.yml) with the [`sonar-project.properties` configuration file](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/sonar-project.properties).
 The final result can be seen on [sonarcloud.io](https://sonarcloud.io/project/overview?id=woshilapin_cargo-sonar).
+
+# Release
+
+All the release process is automated: each time you push a commit on `main` branch,
+the next version is automatically deduce from the [conventional commit standard](https://www.conventionalcommits.org/en/v1.0.0/) since last tag.
+
+Sometimes, the CI might get into a problem. If you need to switch to manual release, here are the steps.
+Below, `1.2.3` is used as an example, please replace with the correct version.
+
+## Tagging
+
+```
+cog bump --auto
+```
+
+## Package on crates.io
+
+```
+git checkout 1.2.3
+cargo publish
+```
+
+## Docker image
+
+```
+git checkout 1.2.3
+buildah bud --layers --tag woshilapin/cargo-sonar:1.2.3
+buildah push woshilapin/cargo-sonar:1.2.3
+```
 
 # Todo list
 

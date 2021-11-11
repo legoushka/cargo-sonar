@@ -1,5 +1,5 @@
 cargo-sonar:
-  stage: release
+  stage: quality
   needs:
     - audit
     - clippy
@@ -7,11 +7,10 @@ cargo-sonar:
     paths:
       - sonar.json
   script:
-    - ls -al
     - cargo run -- --audit --clippy
   
 sonar:
-  stage: release
+  stage: quality
   image: docker.io/sonarsource/sonar-scanner-cli:latest
   needs:
     - cargo-sonar

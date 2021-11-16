@@ -10,8 +10,9 @@ You can even set it up in a Continuous Integration so this report is automatical
   - [From Docker/Podman](#from-dockerpodman)
 - [Use](#use)
 - [Supported tools](#supported-tools)
-  - [`clippy`](#cargo-clippy)
-  - [`audit`](#cargo-audit)
+  - [`cargo-clippy`](#cargo-clippy)
+  - [`cargo-audit`](#cargo-audit)
+  - [`cargo-deny`](#cargo-deny)
 - [Examples](#examples)
 - [Release](#release)
   - [Tagging](#tagging)
@@ -75,6 +76,12 @@ cargo clippy --message-format=json -- --warn clippy::pedantic > clippy.json
 
 ```
 cargo audit --json > audit.json
+```
+
+## `cargo-deny`
+
+```
+cargo deny --format json check 2> deny.json
 ```
 
 # Examples

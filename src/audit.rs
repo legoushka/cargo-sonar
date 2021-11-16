@@ -26,7 +26,7 @@ impl<'ranges> Audit<'ranges> {
     // it might be possible to use 'Cargo.lock' instead (or use 'cargo-deny' to obtain a graph of dependency and find the root dependency)
     fn to_issue(&self, vulnerability: &Vulnerability) -> sonar::Issue {
         let advisory = &vulnerability.advisory;
-        let rule_id = Some(advisory.id.to_string());
+        let rule_id = advisory.id.to_string();
         let message = format!(
             "{} (see https://github.com/rustsec/advisory-db/blob/main/crates/{}/{}.md)",
             advisory.title, advisory.package, advisory.id

@@ -40,7 +40,7 @@ pub struct Location {
 #[serde(rename_all = "camelCase")]
 pub struct Issue {
     pub engine_id: String,
-    pub rule_id: Option<String>,
+    pub rule_id: String,
     pub severity: Severity,
     pub r#type: IssueType,
     pub primary_location: Location,

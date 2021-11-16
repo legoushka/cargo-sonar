@@ -12,6 +12,7 @@ include:
   - .gitlab/audit.yml
   - .gitlab/clippy.yml
   - .gitlab/conventional-commit.yml
+  - .gitlab/deny.yml
   - .gitlab/format.yml
   - .gitlab/typos.yml
   # stage test

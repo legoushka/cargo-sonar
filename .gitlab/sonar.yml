@@ -3,11 +3,12 @@ cargo-sonar:
   needs:
     - audit
     - clippy
+    - deny
   artifacts:
     paths:
       - sonar.json
   script:
-    - cargo run -- --audit --clippy
+    - cargo run -- --audit --clippy --deny
   
 sonar:
   stage: quality

@@ -91,6 +91,9 @@ cargo deny --format json check 2> deny.json
 cargo outdated --depth 1 --format json --workspace > outdated.json
 ```
 
+`--depth 1` is useful here since the conversion will not work on any dependency
+of greater depth.
+
 # Examples
 
 The best example out there at the moment is the project `cargo-sonar` itself.

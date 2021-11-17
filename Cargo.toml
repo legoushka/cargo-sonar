@@ -32,5 +32,6 @@ tempfile = "3.2"
 [features]
 audit = ["rustsec"]
 clippy = ["cargo_metadata"]
-default = ["audit", "clippy", "deny"]
+default = ["audit", "clippy", "deny", "outdated"]
 deny = ["rustsec"]
+outdated = []

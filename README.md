@@ -13,6 +13,7 @@ You can even set it up in a Continuous Integration so this report is automatical
   - [`cargo-clippy`](#cargo-clippy)
   - [`cargo-audit`](#cargo-audit)
   - [`cargo-deny`](#cargo-deny)
+  - [`cargo-outdated`](#cargo-outdated)
 - [Examples](#examples)
 - [Release](#release)
   - [Tagging](#tagging)
@@ -82,6 +83,12 @@ cargo audit --json > audit.json
 
 ```
 cargo deny --format json check 2> deny.json
+```
+
+## `cargo-outdated`
+
+```
+cargo outdated --depth 1 --format json --workspace > outdated.json
 ```
 
 # Examples

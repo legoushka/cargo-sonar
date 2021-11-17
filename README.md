@@ -85,6 +85,8 @@ cargo audit --json > audit.json
 cargo deny --format json check 2> deny.json
 ```
 
+Note that only `advisories` and `licenses` are supported at the moment.
+
 ## `cargo-outdated`
 
 ```

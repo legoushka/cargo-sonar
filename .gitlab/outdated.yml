@@ -1,0 +1,9 @@
+outdated:
+  stage: quality
+  script:
+    - cargo install cargo-outdated
+    - cargo outdated --depth 1 --format json --workspace > outdated.json
+  artifacts:
+    paths:
+      - outdated.json
+  

@@ -14,6 +14,7 @@ include:
   - .gitlab/conventional-commit.yml
   - .gitlab/deny.yml
   - .gitlab/format.yml
+  - .gitlab/outdated.yml
   - .gitlab/typos.yml
   # stage test
   - .gitlab/tests.yml

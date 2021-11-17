@@ -6,13 +6,13 @@ use tracing::{error, info};
 
 const AUDIT_ENGINE: &str = "audit";
 
-pub struct Audit<'ranges> {
+pub struct Audit<'lock> {
     json: PathBuf,
-    lockfile: &'ranges Lockfile,
+    lockfile: &'lock Lockfile,
 }
 
-impl<'ranges> Audit<'ranges> {
-    pub fn new<P>(json: P, lockfile: &'ranges Lockfile) -> Self
+impl<'lock> Audit<'lock> {
+    pub fn new<P>(json: P, lockfile: &'lock Lockfile) -> Self
     where
         P: Into<PathBuf>,
     {

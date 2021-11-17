@@ -45,13 +45,13 @@ enum DenyReport {
 }
 
 #[derive(Debug)]
-pub struct Deny<'ranges> {
+pub struct Deny<'lock> {
     json: PathBuf,
-    lockfile: &'ranges Lockfile,
+    lockfile: &'lock Lockfile,
 }
 
-impl<'ranges> Deny<'ranges> {
-    pub fn new<P>(json: P, lockfile: &'ranges Lockfile) -> Self
+impl<'lock> Deny<'lock> {
+    pub fn new<P>(json: P, lockfile: &'lock Lockfile) -> Self
     where
         P: Into<PathBuf>,
     {

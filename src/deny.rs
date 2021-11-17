@@ -63,7 +63,7 @@ impl<'ranges> Deny<'ranges> {
     fn to_issue(&self, deny_report: &DenyReport) -> Option<sonar::Issue> {
         match deny_report {
             DenyReport::Advisory { advisory } => {
-                let rule_id = advisory.id.to_string();
+                let rule_id = format!("{}::{}", DENY_ENGINE, advisory.id);
                 let message = format!(
                     "{} (see https://github.com/rustsec/advisory-db/blob/main/crates/{}/{}.md)",
                     advisory.title, advisory.package, advisory.id
@@ -130,7 +130,7 @@ impl<'ranges> Deny<'ranges> {
                 let secondary_locations = Vec::new();
                 let issue = sonar::Issue {
                     engine_id: DENY_ENGINE.to_string(),
-                    rule_id: code.to_owned(),
+                    rule_id: format!("{}::{}", DENY_ENGINE, code),
                     severity: sonar::Severity::Info,
                     r#type: sonar::IssueType::CodeSmell,
                     primary_location,

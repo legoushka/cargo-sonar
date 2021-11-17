@@ -129,7 +129,5 @@ buildah push woshilapin/cargo-sonar:1.2.3
 
 # Todo list
 
-- [ ] add `cargo-deny` parsing
-- [ ] add `cargo-outdated` parsing
 - [ ] add `cargo-geiger` parsing
 - [ ] create a Github Action (see [Docker Github Action](https://docs.github.com/en/actions/creating-actions/creating-a-docker-container-action))

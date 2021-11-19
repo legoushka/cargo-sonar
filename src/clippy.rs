@@ -46,7 +46,7 @@ impl From<&DiagnosticSpan> for sonar::TextRange {
         Self {
             start_line: span.line_start,
             end_line: span.line_end,
-            // FIXME: we should actually check is spans have a column bound on
+            // FIXME: we should actually check if spans have a column bound on
             // an line end and remove 1 if this is the case.
             // clippy does consider the end-of-line character
             // but sonar-scanner does not and check for validity

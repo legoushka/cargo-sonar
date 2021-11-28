@@ -2,7 +2,12 @@
 
 #[cfg(feature = "audit")]
 mod audit;
-#[cfg(feature = "audit")]
+#[cfg(any(
+    feature = "audit",
+    feature = "deny",
+    feature = "outdated",
+    feature = "udeps"
+))]
 mod cargo;
 mod cli;
 #[cfg(feature = "clippy")]
@@ -44,7 +49,12 @@ fn main() -> Result<()> {
     color_eyre::install()?;
     let options = cli::Command::parse();
 
-    #[cfg(feature = "audit")]
+    #[cfg(any(
+        feature = "audit",
+        feature = "deny",
+        feature = "outdated",
+        feature = "udeps"
+    ))]
     let lockfile = {
         use std::env::current_dir;
         let lockfile_path = current_dir()?.join("Cargo.lock");

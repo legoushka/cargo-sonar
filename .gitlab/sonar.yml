@@ -5,11 +5,12 @@ cargo-sonar:
     - clippy
     - deny
     - outdated
+    - udeps
   artifacts:
     paths:
       - sonar.json
   script:
-    - cargo run -- --audit --clippy --deny --outdated
+    - cargo run -- --audit --clippy --deny --outdated --udeps
   
 sonar:
   stage: quality

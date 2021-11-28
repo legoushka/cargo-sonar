@@ -28,6 +28,12 @@ pub struct Command {
     #[cfg(feature = "outdated")]
     #[clap(long, default_value = "outdated.json")]
     pub outdated_path: PathBuf,
+    #[cfg(feature = "udeps")]
+    #[clap(short, long)]
+    pub udeps: bool,
+    #[cfg(feature = "udeps")]
+    #[clap(long, default_value = "udeps.json")]
+    pub udeps_path: PathBuf,
     #[clap(short, long, default_value = "sonar.json")]
     pub sonar_path: PathBuf,
 }

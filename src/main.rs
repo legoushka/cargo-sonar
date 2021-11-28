@@ -17,6 +17,8 @@ mod deny;
 #[cfg(feature = "outdated")]
 mod outdated;
 mod sonar;
+#[cfg(feature = "udeps")]
+mod udeps;
 
 use std::fs::File;
 
@@ -85,6 +87,12 @@ fn main() -> Result<()> {
         let outdated_report: sonar::Report =
             Outdated::new(options.outdated_path, &lockfile).try_into()?;
         sonar_report.extend(outdated_report);
+    }
+    #[cfg(feature = "udeps")]
+    if options.udeps {
+        use crate::udeps::Udeps;
+        let udeps_report: sonar::Report = Udeps::new(options.udeps_path, &lockfile).try_into()?;
+        sonar_report.extend(udeps_report);
     }
     let file = File::create(options.sonar_path).context("failed to create 'sonar.json' file")?;
     info!("{} sonar issues created", sonar_report.len());

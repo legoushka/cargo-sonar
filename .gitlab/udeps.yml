@@ -1,0 +1,13 @@
+udeps:
+  stage: quality
+  script:
+    - curl --location --output /tmp/cargo-udeps.tar.gz https://github.com/est31/cargo-udeps/releases/download/v0.1.24/cargo-udeps-v0.1.24-x86_64-unknown-linux-gnu.tar.gz
+    - tar --extract --verbose --gzip --file /tmp/cargo-udeps.tar.gz --directory /usr/local/bin/ --strip-components=2 ./cargo-udeps-v0.1.24-x86_64-unknown-linux-gnu/cargo-udeps
+    - rustup install nightly
+    # we do not want to fail the pipeline with cargo udeps,
+    # only produce the JSON output (will be reported to Sonar)
+    - cargo +nightly udeps --quiet --workspace --all-features --all-targets --output json > udeps.json || exit 0
+  artifacts:
+    paths:
+      - udeps.json
+  

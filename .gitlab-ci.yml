@@ -15,6 +15,7 @@ include:
   - .gitlab/deny.yml
   - .gitlab/format.yml
   - .gitlab/outdated.yml
+  - .gitlab/udeps.yml
   - .gitlab/typos.yml
   # stage test
   - .gitlab/tests.yml

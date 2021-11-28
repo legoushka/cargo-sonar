@@ -14,6 +14,7 @@ You can even set it up in a Continuous Integration so this report is automatical
   - [`cargo-audit`](#cargo-audit)
   - [`cargo-deny`](#cargo-deny)
   - [`cargo-outdated`](#cargo-outdated)
+  - [`cargo-udeps`](#cargo-udeps)
 - [Examples](#examples)
 - [Release](#release)
   - [Tagging](#tagging)
@@ -95,6 +96,12 @@ cargo outdated --depth 1 --format json > outdated.json
 
 `--depth 1` is useful here since the conversion will not work on any dependency
 of greater depth.
+
+## `cargo-udeps`
+
+```
+cargo +nightly udeps --quiet --workspace --all-features --all-targets --output json > udeps.json
+```
 
 # Examples
 

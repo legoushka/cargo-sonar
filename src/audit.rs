@@ -22,8 +22,6 @@ impl<'lock> Audit<'lock> {
         }
     }
 
-    // FIXME: reporting on 'Cargo.toml' is a bad idea because the vulnerability might exist on a nested dependency
-    // it might be possible to use 'Cargo.lock' instead (or use 'cargo-deny' to obtain a graph of dependency and find the root dependency)
     fn to_issue(&self, vulnerability: &Vulnerability) -> sonar::Issue {
         let advisory = &vulnerability.advisory;
         let rule_id = format!("{}::{}", AUDIT_ENGINE, advisory.id);

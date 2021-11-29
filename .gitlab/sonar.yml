@@ -10,7 +10,7 @@ cargo-sonar:
     paths:
       - sonar.json
   script:
-    - cargo run -- --audit --clippy --deny --outdated --udeps
+    - cargo run -- --features audit,clippy,deny,outdated,udeps
   
 sonar:
   stage: quality

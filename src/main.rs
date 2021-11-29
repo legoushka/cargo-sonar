@@ -63,36 +63,38 @@ fn main() -> Result<()> {
         cargo::Lockfile::try_from(lockfile_path.as_path())?
     };
     let mut sonar_report = sonar::Report::default();
-    #[cfg(feature = "audit")]
-    if options.audit {
-        use crate::audit::Audit;
-        let audit_report: sonar::Report = Audit::new(options.audit_path, &lockfile).try_into()?;
-        sonar_report.extend(audit_report);
-    }
-    #[cfg(feature = "clippy")]
-    if options.clippy {
-        use crate::clippy::Clippy;
-        let clippy_report: sonar::Report = Clippy::new(options.clippy_path).try_into()?;
-        sonar_report.extend(clippy_report);
-    }
-    #[cfg(feature = "deny")]
-    if options.deny {
-        use crate::deny::Deny;
-        let deny_report: sonar::Report = Deny::new(options.deny_path, &lockfile).try_into()?;
-        sonar_report.extend(deny_report);
-    }
-    #[cfg(feature = "outdated")]
-    if options.outdated {
-        use crate::outdated::Outdated;
-        let outdated_report: sonar::Report =
-            Outdated::new(options.outdated_path, &lockfile).try_into()?;
-        sonar_report.extend(outdated_report);
-    }
-    #[cfg(feature = "udeps")]
-    if options.udeps {
-        use crate::udeps::Udeps;
-        let udeps_report: sonar::Report = Udeps::new(options.udeps_path, &lockfile).try_into()?;
-        sonar_report.extend(udeps_report);
+    for feature in &options.features {
+        match feature {
+            cli::Feature::Audit => {
+                use crate::audit::Audit;
+                let audit_report: sonar::Report =
+                    Audit::new(&options.audit_path, &lockfile).try_into()?;
+                sonar_report.extend(audit_report);
+            }
+            cli::Feature::Clippy => {
+                use crate::clippy::Clippy;
+                let clippy_report: sonar::Report = Clippy::new(&options.clippy_path).try_into()?;
+                sonar_report.extend(clippy_report);
+            }
+            cli::Feature::Deny => {
+                use crate::deny::Deny;
+                let deny_report: sonar::Report =
+                    Deny::new(&options.deny_path, &lockfile).try_into()?;
+                sonar_report.extend(deny_report);
+            }
+            cli::Feature::Outdated => {
+                use crate::outdated::Outdated;
+                let outdated_report: sonar::Report =
+                    Outdated::new(&options.outdated_path, &lockfile).try_into()?;
+                sonar_report.extend(outdated_report);
+            }
+            cli::Feature::Udeps => {
+                use crate::udeps::Udeps;
+                let udeps_report: sonar::Report =
+                    Udeps::new(&options.udeps_path, &lockfile).try_into()?;
+                sonar_report.extend(udeps_report);
+            }
+        }
     }
     let file = File::create(options.sonar_path).context("failed to create 'sonar.json' file")?;
     info!("{} sonar issues created", sonar_report.len());

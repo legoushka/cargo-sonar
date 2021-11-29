@@ -61,7 +61,7 @@ cargo clippy --message-format > my-clippy-report.json
 Then convert this report.
 
 ```
-cargo sonar --clippy --clippy-path my-clippy-report.json
+cargo sonar --features clippy --clippy-path my-clippy-report.json
 ```
 
 This creates a file `sonar.json`.

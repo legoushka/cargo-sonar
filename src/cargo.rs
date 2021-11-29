@@ -5,7 +5,7 @@ use std::{
     io::{BufRead as _, BufReader},
     path::{Path, PathBuf},
 };
-use tracing::instrument;
+use tracing::{error, instrument};
 
 #[derive(Debug)]
 pub struct PackageRange {
@@ -18,6 +18,23 @@ pub struct PackageRange {
 pub struct Lockfile {
     pub lockfile_path: PathBuf,
     pub dependencies: BTreeMap<String, PackageRange>,
+}
+
+impl Lockfile {
+    pub fn dependency_range(&self, name: &str) -> TextRange {
+        self.dependencies.get(name).map_or_else(
+            || {
+                error!("failed to find a corresponding text range for dependency '{}'. This is probably a bug in `cargo-sonar`, if you can please report an issue at https://gitlab.com/woshilapin/cargo-sonar/-/issues, we'd be happy to try and fix it.", name);
+                TextRange {
+                    start_line: 1,
+                    end_line: 1,
+                    start_column: 0,
+                    end_column: 1,
+                }
+            },
+            |ranges| ranges.range.clone(),
+        )
+    }
 }
 
 enum StateParser {
@@ -51,8 +68,7 @@ impl TryFrom<&Path> for Lockfile {
         let mut dependencies = BTreeMap::new();
         let file = File::open(&lockfile_path)?;
         let reader = BufReader::new(file);
-        use StateParser::*;
-        let mut state = End;
+        let mut state = StateParser::End;
         for (line_num, line) in reader.lines().enumerate() {
             let line_num = line_num + 1;
             let line = line?;
@@ -67,33 +83,33 @@ impl TryFrom<&Path> for Lockfile {
                 }
             };
             match state {
-                End if line == "[[package]]" => {
-                    state = Package {
+                StateParser::End if line == "[[package]]" => {
+                    state = StateParser::Package {
                         start_line: line_num,
                     };
                 }
-                Package { start_line } if line.starts_with("name = ") => {
+                StateParser::Package { start_line } if line.starts_with("name = ") => {
                     let name_range = create_range(&line);
-                    state = Name {
+                    state = StateParser::Name {
                         start_line,
                         package_name: line.replace("name = ", "").replace('"', ""),
                         name_range,
                     };
                 }
-                Name {
+                StateParser::Name {
                     start_line,
                     package_name,
                     name_range,
                 } if line.starts_with("version = ") => {
                     let version_range = create_range(&line);
-                    state = Version {
+                    state = StateParser::Version {
                         start_line,
                         package_name,
                         name_range,
                         version_range,
                     };
                 }
-                Version {
+                StateParser::Version {
                     start_line,
                     package_name,
                     name_range,
@@ -111,7 +127,7 @@ impl TryFrom<&Path> for Lockfile {
                         version_range,
                     };
                     dependencies.insert(package_name, package_range);
-                    state = End;
+                    state = StateParser::End;
                 }
                 s => state = s,
             }

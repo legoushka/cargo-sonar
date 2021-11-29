@@ -6,7 +6,7 @@ use std::{
     fs::File,
     path::PathBuf,
 };
-use tracing::{debug, error, info};
+use tracing::{debug, info};
 
 const UDEPS_ENGINE: &str = "udeps";
 
@@ -47,6 +47,13 @@ pub struct Udeps<'lock> {
     lockfile: &'lock Lockfile,
 }
 
+fn extract_package_name(package_id: &str) -> Option<String> {
+    package_id
+        .split_ascii_whitespace()
+        .next()
+        .map(str::to_owned)
+}
+
 impl<'lock> Udeps<'lock> {
     pub fn new<P>(json: P, lockfile: &'lock Lockfile) -> Self
     where
@@ -58,6 +65,7 @@ impl<'lock> Udeps<'lock> {
         }
     }
 
+    #[allow(clippy::needless_pass_by_value)]
     fn to_issues(&self, outcome: Outcome) -> sonar::Report {
         if outcome.success {
             return sonar::Report::default();
@@ -65,8 +73,8 @@ impl<'lock> Udeps<'lock> {
         outcome
             .unused_deps
             .iter()
-            .flat_map(|(package_id, outcome_unused)| {
-                self.package_name(package_id).map(|package_name| {
+            .filter_map(|(package_id, outcome_unused)| {
+                extract_package_name(package_id).map(|package_name| {
                     outcome_unused
                         .normal
                         .iter()
@@ -83,29 +91,17 @@ impl<'lock> Udeps<'lock> {
                                 .map(|build_dep| (DependencyType::Build, build_dep)),
                         )
                         .map(move |(dep_type, dep)| {
-                            debug!("{} dependency '{}' found in package '{}'", dep_type, dep, package_name);
+                            debug!(
+                                "{} dependency '{}' found in package '{}'",
+                                dep_type, dep, package_name
+                            );
                             let message = format!(
                                 "Dependency '{}' is unused as a {} dependency in package '{}'",
                                 dep, dep_type, package_name,
                             );
-                            let file_path = self
-                                    .lockfile
-                                    .lockfile_path
-                                    .to_string_lossy()
-                                    .to_string();
-                            let dependency = self.lockfile.dependencies.get(dep);
-                            let text_range = dependency
-                                .map(|ranges| &ranges.range)
-                                .map(sonar::TextRange::clone)
-                                .unwrap_or_else(|| {
-                                    error!("failed to find a corresponding text range for this vulnerability. This is probably a bug in `cargo-sonar`, if you can please report an issue at https://gitlab.com/woshilapin/cargo-sonar/-/issues, we'd be happy to try and fix it.");
-                                    sonar::TextRange {
-                                        start_line: 1,
-                                        end_line: 1,
-                                        start_column: 0,
-                                        end_column: 1,
-                                    }
-                                });
+                            let file_path =
+                                self.lockfile.lockfile_path.to_string_lossy().to_string();
+                            let text_range = self.lockfile.dependency_range(dep);
                             let primary_location = sonar::Location {
                                 message,
                                 file_path,
@@ -124,13 +120,6 @@ impl<'lock> Udeps<'lock> {
             })
             .flatten()
             .collect()
-    }
-
-    fn package_name(&self, package_id: &str) -> Option<String> {
-        package_id
-            .split_ascii_whitespace()
-            .next()
-            .map(str::to_owned)
     }
 }
 

@@ -1,7 +1,7 @@
 use crate::{cargo::Lockfile, sonar};
 use eyre::{Context, Result};
 use std::{fs::File, path::PathBuf};
-use tracing::{error, info};
+use tracing::info;
 
 const OUTDATED_ENGINE: &str = "outdated";
 
@@ -38,25 +38,14 @@ impl<'lock> Outdated<'lock> {
         }
     }
 
+    #[allow(clippy::needless_pass_by_value)]
     fn to_issue(&self, metadata: Metadata) -> sonar::Issue {
         let message = format!(
             "'{}' is outdated and can be updated up to '{}'",
             metadata.name, metadata.latest
         );
         let file_path = self.lockfile.lockfile_path.to_string_lossy().to_string();
-        let dependency = self.lockfile.dependencies.get(metadata.name.as_str());
-        let text_range = dependency
-            .map(|ranges| &ranges.version_range)
-            .map(sonar::TextRange::clone)
-            .unwrap_or_else(|| {
-                error!("failed to find a corresponding text range for the version of '{}'. This is probably a bug in `cargo-sonar`, if you can please report an issue at https://gitlab.com/woshilapin/cargo-sonar/-/issues, we'd be happy to try and fix it.", metadata.name);
-                sonar::TextRange {
-                    start_line: 1,
-                    end_line: 1,
-                    start_column: 0,
-                    end_column: 1,
-                }
-            });
+        let text_range = self.lockfile.dependency_range(metadata.name.as_str());
         let primary_location = sonar::Location {
             message,
             file_path,

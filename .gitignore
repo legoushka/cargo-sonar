@@ -1,2 +1,9 @@
 /target
 .scannerwork/
+
+audit.json
+clippy.json
+deny.json
+outdated.json
+udeps.json
+sonar.json

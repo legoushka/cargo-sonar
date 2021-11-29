@@ -1,5 +1,5 @@
 cargo-sonar:
-  stage: quality
+  stage: test
   needs:
     - audit
     - clippy
@@ -13,7 +13,7 @@ cargo-sonar:
     - cargo run -- --features audit,clippy,deny,outdated,udeps
   
 sonar:
-  stage: quality
+  stage: test
   image: docker.io/sonarsource/sonar-scanner-cli:latest
   needs:
     - cargo-sonar

@@ -1,5 +1,5 @@
 audit:
-  stage: quality
+  stage: test
   image: docker.io/dbrgn/cargo-audit:latest
   script:
     # we do not want to fail the pipeline with cargo audit,

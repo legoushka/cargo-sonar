@@ -1,14 +1,7 @@
-stages:
-  - quality
-  - build
-  - test
-  - release
-  - deploy
-
 image: rust:latest
 
 include:
-  # stage quality
+  # stage test
   - .gitlab/audit.yml
   - .gitlab/clippy.yml
   - .gitlab/conventional-commit.yml
@@ -17,10 +10,9 @@ include:
   - .gitlab/outdated.yml
   - .gitlab/udeps.yml
   - .gitlab/typos.yml
-  # stage test
   - .gitlab/tests.yml
+  - .gitlab/sonar.yml
   # stage release
   - .gitlab/cargo-publish.yml
   - .gitlab/oci-image.yml
-  - .gitlab/sonar.yml
   - .gitlab/tag.yml

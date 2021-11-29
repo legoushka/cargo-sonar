@@ -1,5 +1,5 @@
 outdated:
-  stage: quality
+  stage: test
   script:
     - curl --output /usr/local/bin/cargo-outdated https://www.tuziwo.info/cargo-outdated-v0.10.2-x86_64-unknown-linux-gnu
     - chmod a+x /usr/local/bin/cargo-outdated

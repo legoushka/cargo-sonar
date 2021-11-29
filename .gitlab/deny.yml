@@ -1,5 +1,5 @@
 deny:
-  stage: quality
+  stage: test
   script:
     - curl --location --output /tmp/cargo-deny.tar.gz https://github.com/EmbarkStudios/cargo-deny/releases/download/0.10.3/cargo-deny-0.10.3-x86_64-unknown-linux-musl.tar.gz
     - tar --extract --verbose --gzip --file /tmp/cargo-deny.tar.gz --directory /usr/local/bin/ --strip-components=1 cargo-deny-0.10.3-x86_64-unknown-linux-musl/cargo-deny

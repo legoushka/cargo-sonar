@@ -1,5 +1,5 @@
 clippy:
-  stage: quality
+  stage: test
   script:
     - rustup component add clippy
     - cargo clippy --all-features --all-targets -- --deny warnings

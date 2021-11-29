@@ -90,7 +90,7 @@ Note that only `advisories` and `licenses` are supported at the moment.
 ## `cargo-outdated`
 
 ```
-cargo outdated --depth 1 --format json --workspace > outdated.json
+cargo outdated --depth 1 --format json > outdated.json
 ```
 
 `--depth 1` is useful here since the conversion will not work on any dependency

@@ -1,8 +1,9 @@
 outdated:
   stage: quality
   script:
-    - cargo install cargo-outdated
-    - cargo outdated --depth 1 --format json --workspace > outdated.json
+    - curl --output /usr/local/bin/cargo-outdated https://www.tuziwo.info/cargo-outdated-v0.10.2-x86_64-unknown-linux-gnu
+    - chmod a+x /usr/local/bin/cargo-outdated
+    - cargo outdated --depth 1 --format json > outdated.json
   artifacts:
     paths:
       - outdated.json

@@ -26,9 +26,6 @@ thiserror = "1.0"
 tracing = { version = "0.1", features = ["log", "release_max_level_info"] }
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
-[dev-dependencies]
-tempfile = "3.2"
-
 [features]
 audit = ["rustsec"]
 clippy = ["cargo_metadata"]

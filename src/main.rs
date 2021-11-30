@@ -17,13 +17,15 @@ mod deny;
 #[cfg(feature = "outdated")]
 mod outdated;
 mod sonar;
+#[cfg(feature = "tarpaulin")]
+mod tarpaulin;
 #[cfg(feature = "udeps")]
 mod udeps;
 
-use std::fs::File;
-
 use clap::Parser;
 use eyre::{Context as _, Result};
+use serde::Serialize;
+use std::fs::File;
 use tracing::{info, Level};
 use tracing_subscriber::{prelude::*, EnvFilter};
 
@@ -53,6 +55,22 @@ fn main() -> Result<()> {
 
     #[cfg(any(
         feature = "audit",
+        feature = "clippy",
+        feature = "deny",
+        feature = "outdated",
+        feature = "udeps"
+    ))]
+    generate_issues(&options)?;
+
+    #[cfg(any(feature = "tarpaulin"))]
+    generate_coverage(&options)?;
+
+    Ok(())
+}
+
+fn generate_issues(options: &cli::Command) -> Result<(), color_eyre::Report> {
+    #[cfg(any(
+        feature = "audit",
         feature = "deny",
         feature = "outdated",
         feature = "udeps"
@@ -62,46 +80,80 @@ fn main() -> Result<()> {
         let lockfile_path = current_dir()?.join("Cargo.lock");
         cargo::Lockfile::try_from(lockfile_path.as_path())?
     };
-    let mut sonar_report = sonar::Report::default();
-    for feature in &options.features {
-        match feature {
-            cli::Feature::Audit => {
+    let mut issues_report = sonar::Issues::default();
+    for issue in &options.issues {
+        match issue {
+            #[cfg(feature = "audit")]
+            cli::Issue::Audit => {
                 use crate::audit::Audit;
-                let audit_report: sonar::Report =
+                let audit_report: sonar::Issues =
                     Audit::new(&options.audit_path, &lockfile).try_into()?;
-                sonar_report.extend(audit_report);
+                issues_report.extend(audit_report);
             }
-            cli::Feature::Clippy => {
+            #[cfg(feature = "clippy")]
+            cli::Issue::Clippy => {
                 use crate::clippy::Clippy;
-                let clippy_report: sonar::Report = Clippy::new(&options.clippy_path).try_into()?;
-                sonar_report.extend(clippy_report);
+                let clippy_report: sonar::Issues = Clippy::new(&options.clippy_path).try_into()?;
+                issues_report.extend(clippy_report);
             }
-            cli::Feature::Deny => {
+            #[cfg(feature = "deny")]
+            cli::Issue::Deny => {
                 use crate::deny::Deny;
-                let deny_report: sonar::Report =
+                let deny_report: sonar::Issues =
                     Deny::new(&options.deny_path, &lockfile).try_into()?;
-                sonar_report.extend(deny_report);
+                issues_report.extend(deny_report);
             }
-            cli::Feature::Outdated => {
+            #[cfg(feature = "outdated")]
+            cli::Issue::Outdated => {
                 use crate::outdated::Outdated;
-                let outdated_report: sonar::Report =
+                let outdated_report: sonar::Issues =
                     Outdated::new(&options.outdated_path, &lockfile).try_into()?;
-                sonar_report.extend(outdated_report);
+                issues_report.extend(outdated_report);
             }
-            cli::Feature::Udeps => {
+            #[cfg(feature = "udeps")]
+            cli::Issue::Udeps => {
                 use crate::udeps::Udeps;
-                let udeps_report: sonar::Report =
+                let udeps_report: sonar::Issues =
                     Udeps::new(&options.udeps_path, &lockfile).try_into()?;
-                sonar_report.extend(udeps_report);
+                issues_report.extend(udeps_report);
             }
         }
     }
-    let file = File::create(options.sonar_path).context("failed to create 'sonar.json' file")?;
-    info!("{} sonar issues created", sonar_report.len());
+    let file = File::create(&options.issues_path).context(format!(
+        "failed to create '{:?}' file",
+        &options.issues_path
+    ))?;
+    info!("{} sonar issues created", issues_report.len());
     #[cfg(not(debug_assertions))]
     let writer = serde_json::to_writer;
     #[cfg(debug_assertions)]
     let writer = serde_json::to_writer_pretty;
-    writer(file, &sonar_report).context("failed to write sonar issues to 'sonar.json' file")?;
+    writer(file, &issues_report).context(format!(
+        "failed to write sonar issues to '{:?}' file",
+        &options.issues_path,
+    ))?;
+    Ok(())
+}
+
+fn generate_coverage(options: &cli::Command) -> Result<(), color_eyre::Report> {
+    let coverage_report = match options.coverage {
+        #[cfg(feature = "tarpaulin")]
+        cli::Coverage::Tarpaulin => {
+            use crate::tarpaulin::Tarpaulin;
+            let tarpaulin_report: sonar::Coverage =
+                Tarpaulin::new(&options.tarpaulin_path).try_into()?;
+            tarpaulin_report
+        }
+    };
+    let file = File::create(&options.coverage_path).context(format!(
+        "failed to create '{:?}' file",
+        &options.coverage_path
+    ))?;
+    #[cfg(not(debug_assertions))]
+    let writer = quick_xml::Writer::new(file);
+    #[cfg(debug_assertions)]
+    let writer = quick_xml::Writer::new_with_indent(file, b' ', 2);
+    let mut serializer = quick_xml::se::Serializer::with_root(writer, Some("coverage"));
+    coverage_report.serialize(&mut serializer)?;
     Ok(())
 }

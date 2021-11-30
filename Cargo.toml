@@ -18,6 +18,7 @@ cargo_metadata = { version = "0.14", optional = true }
 clap = "3.0.0-beta.5"
 color-eyre = "0.5"
 eyre = "0.6"
+quick-xml = { version = "0.22", features = ["serialize"], optional = true }
 rustsec = { version = "0.25", optional = true }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
@@ -29,7 +30,8 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 [features]
 audit = ["rustsec"]
 clippy = ["cargo_metadata"]
-default = ["audit", "clippy", "deny", "outdated", "udeps"]
+default = ["audit", "clippy", "deny", "outdated", "tarpaulin", "udeps"]
 deny = ["rustsec"]
 outdated = []
+tarpaulin = ["quick-xml"]
 udeps = []

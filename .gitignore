@@ -5,5 +5,7 @@ audit.json
 clippy.json
 deny.json
 outdated.json
+tarpaulin-report.json
 udeps.json
-sonar.json
+sonar-coverage.xml
+sonar-issues.json

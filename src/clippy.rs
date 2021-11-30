@@ -118,10 +118,10 @@ impl Clippy {
     }
 }
 
-impl std::convert::TryInto<sonar::Report> for Clippy {
+impl std::convert::TryInto<sonar::Issues> for Clippy {
     type Error = eyre::Error;
 
-    fn try_into(self) -> Result<sonar::Report, Self::Error> {
+    fn try_into(self) -> Result<sonar::Issues, Self::Error> {
         let file = File::open(&self.json).with_context(|| {
             format!(
                 "failed to open 'cargo-clippy' report from '{:?}' file",
@@ -129,7 +129,7 @@ impl std::convert::TryInto<sonar::Report> for Clippy {
             )
         })?;
         let reader = BufReader::new(file);
-        let issues: sonar::Report = reader
+        let issues: sonar::Issues = reader
             .lines()
             .flatten()
             .flat_map(|line| serde_json::from_str::<cargo_metadata::Message>(&line))

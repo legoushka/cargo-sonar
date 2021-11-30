@@ -9,8 +9,9 @@ include:
   - .gitlab/format.yml
   - .gitlab/outdated.yml
   - .gitlab/udeps.yml
-  - .gitlab/typos.yml
+  - .gitlab/tarpaulin.yml
   - .gitlab/tests.yml
+  - .gitlab/typos.yml
   - .gitlab/sonar.yml
   # stage release
   - .gitlab/cargo-publish.yml

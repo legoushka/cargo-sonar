@@ -47,7 +47,7 @@ impl<'lock> Audit<'lock> {
             secondary_locations,
         }
     }
-    pub fn to_issues(&self, report: Report) -> sonar::Report {
+    pub fn to_issues(&self, report: Report) -> sonar::Issues {
         report
             .vulnerabilities
             .list
@@ -57,10 +57,10 @@ impl<'lock> Audit<'lock> {
     }
 }
 
-impl std::convert::TryInto<sonar::Report> for Audit<'_> {
+impl std::convert::TryInto<sonar::Issues> for Audit<'_> {
     type Error = eyre::Error;
 
-    fn try_into(self) -> Result<sonar::Report> {
+    fn try_into(self) -> Result<sonar::Issues> {
         let file = File::open(&self.json).with_context(|| {
             format!(
                 "failed to open 'cargo-audit' report from '{:?}' file",

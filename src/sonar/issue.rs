@@ -48,17 +48,17 @@ pub struct Issue {
 }
 
 #[derive(Debug, Default, Serialize)]
-pub struct Report {
+pub struct Issues {
     issues: Vec<Issue>,
 }
 
-impl Report {
+impl Issues {
     pub fn len(&self) -> usize {
         self.issues.len()
     }
 }
 
-impl FromIterator<Issue> for Report {
+impl FromIterator<Issue> for Issues {
     fn from_iter<T: IntoIterator<Item = Issue>>(iter: T) -> Self {
         Self {
             issues: iter.into_iter().collect(),
@@ -66,7 +66,7 @@ impl FromIterator<Issue> for Report {
     }
 }
 
-impl IntoIterator for Report {
+impl IntoIterator for Issues {
     type Item = Issue;
 
     type IntoIter = std::vec::IntoIter<Self::Item>;
@@ -76,7 +76,7 @@ impl IntoIterator for Report {
     }
 }
 
-impl Extend<Issue> for Report {
+impl Extend<Issue> for Issues {
     fn extend<T: IntoIterator<Item = Issue>>(&mut self, iter: T) {
         self.issues.extend(iter);
     }

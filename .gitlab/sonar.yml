@@ -5,12 +5,14 @@ cargo-sonar:
     - clippy
     - deny
     - outdated
+    - tarpaulin
     - udeps
   artifacts:
     paths:
-      - sonar.json
+      - sonar-issues.json
+      - sonar-coverage.xml
   script:
-    - cargo run -- --features audit,clippy,deny,outdated,udeps
+    - cargo run -- --issues audit,clippy,deny,outdated,udeps --coverage tarpaulin
   
 sonar:
   stage: test

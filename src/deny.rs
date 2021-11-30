@@ -116,10 +116,10 @@ impl<'lock> Deny<'lock> {
     }
 }
 
-impl std::convert::TryInto<sonar::Report> for Deny<'_> {
+impl std::convert::TryInto<sonar::Issues> for Deny<'_> {
     type Error = eyre::Error;
 
-    fn try_into(self) -> Result<sonar::Report> {
+    fn try_into(self) -> Result<sonar::Issues> {
         let file = File::open(&self.json).with_context(|| {
             format!(
                 "failed to open 'cargo-deny' report from '{:?}' file",
@@ -127,7 +127,7 @@ impl std::convert::TryInto<sonar::Report> for Deny<'_> {
             )
         })?;
         let reader = BufReader::new(file);
-        let issues: sonar::Report = reader
+        let issues: sonar::Issues = reader
             .lines()
             .flatten()
             .flat_map(|line| serde_json::from_str::<serde_json::Value>(&line))

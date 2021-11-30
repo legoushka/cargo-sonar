@@ -66,9 +66,9 @@ impl<'lock> Udeps<'lock> {
     }
 
     #[allow(clippy::needless_pass_by_value)]
-    fn to_issues(&self, outcome: Outcome) -> sonar::Report {
+    fn to_issues(&self, outcome: Outcome) -> sonar::Issues {
         if outcome.success {
-            return sonar::Report::default();
+            return sonar::Issues::default();
         }
         outcome
             .unused_deps
@@ -123,10 +123,10 @@ impl<'lock> Udeps<'lock> {
     }
 }
 
-impl std::convert::TryInto<sonar::Report> for Udeps<'_> {
+impl std::convert::TryInto<sonar::Issues> for Udeps<'_> {
     type Error = eyre::Error;
 
-    fn try_into(self) -> Result<sonar::Report> {
+    fn try_into(self) -> Result<sonar::Issues> {
         let file = File::open(&self.json).with_context(|| {
             format!(
                 "failed to open 'cargo-udeps' report from '{:?}' file",

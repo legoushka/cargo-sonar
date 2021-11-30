@@ -3,7 +3,7 @@ use eyre::bail;
 use std::path::PathBuf;
 
 #[derive(Debug)]
-pub enum Feature {
+pub enum Issue {
     #[cfg(feature = "audit")]
     Audit,
     #[cfg(feature = "clippy")]
@@ -16,19 +16,37 @@ pub enum Feature {
     Udeps,
 }
 
-impl std::str::FromStr for Feature {
+impl std::str::FromStr for Issue {
     type Err = eyre::Error;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let feature = match s.to_lowercase().as_str() {
-            "audit" => Feature::Audit,
-            "clippy" => Feature::Clippy,
-            "deny" => Feature::Deny,
-            "outdated" => Feature::Outdated,
-            "udeps" => Feature::Udeps,
-            _ => bail!("feature '{}' is not supported.", s),
+        let issue = match s.to_lowercase().as_str() {
+            "audit" => Issue::Audit,
+            "clippy" => Issue::Clippy,
+            "deny" => Issue::Deny,
+            "outdated" => Issue::Outdated,
+            "udeps" => Issue::Udeps,
+            _ => bail!("issue '{}' is not supported.", s),
         };
-        Ok(feature)
+        Ok(issue)
+    }
+}
+
+#[derive(Debug)]
+pub enum Coverage {
+    #[cfg(feature = "tarpaulin")]
+    Tarpaulin,
+}
+
+impl std::str::FromStr for Coverage {
+    type Err = eyre::Error;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let coverage = match s.to_lowercase().as_str() {
+            "tarpaulin" => Coverage::Tarpaulin,
+            _ => bail!("coverage '{}' is not supported.", s),
+        };
+        Ok(coverage)
     }
 }
 
@@ -36,7 +54,9 @@ impl std::str::FromStr for Feature {
 #[clap(version, author)]
 pub struct Command {
     #[clap(short, long, value_delimiter = ',')]
-    pub features: Vec<Feature>,
+    pub issues: Vec<Issue>,
+    #[clap(short, long)]
+    pub coverage: Coverage,
     #[cfg(feature = "audit")]
     #[clap(long, default_value = "audit.json")]
     pub audit_path: PathBuf,
@@ -49,9 +69,14 @@ pub struct Command {
     #[cfg(feature = "outdated")]
     #[clap(long, default_value = "outdated.json")]
     pub outdated_path: PathBuf,
+    #[cfg(feature = "tarpaulin")]
+    #[clap(long, default_value = "tarpaulin-report.json")]
+    pub tarpaulin_path: PathBuf,
     #[cfg(feature = "udeps")]
     #[clap(long, default_value = "udeps.json")]
     pub udeps_path: PathBuf,
-    #[clap(short, long, default_value = "sonar.json")]
-    pub sonar_path: PathBuf,
+    #[clap(long, default_value = "sonar-issues.json")]
+    pub issues_path: PathBuf,
+    #[clap(long, default_value = "sonar-coverage.xml")]
+    pub coverage_path: PathBuf,
 }

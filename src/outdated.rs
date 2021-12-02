@@ -39,10 +39,10 @@ impl<'lock> Outdated<'lock> {
     }
 
     #[allow(clippy::needless_pass_by_value)]
-    fn to_issue(&self, metadata: Metadata) -> sonar::Issue {
+    fn to_issue(&self, crate_name: &str, metadata: Metadata) -> sonar::Issue {
         let message = format!(
-            "'{}' is outdated and can be updated up to '{}'",
-            metadata.name, metadata.latest
+            "'{}' in crate '{}' is outdated and can be updated up to '{}'",
+            metadata.name, crate_name, metadata.latest
         );
         let file_path = self.lockfile.lockfile_path.to_string_lossy().to_string();
         let text_range = self.lockfile.dependency_range(metadata.name.as_str());
@@ -65,7 +65,7 @@ impl<'lock> Outdated<'lock> {
         crate_metadata
             .dependencies
             .into_iter()
-            .map(|dependency| self.to_issue(dependency))
+            .map(|dependency| self.to_issue(&crate_metadata.crate_name, dependency))
             .collect()
     }
 }
@@ -80,10 +80,19 @@ impl std::convert::TryInto<sonar::Issues> for Outdated<'_> {
                 self.json
             )
         })?;
-        let crate_metadata = serde_json::from_reader::<_, CrateMetadata>(file)
-            .context("failed to be parsed from JSON")?;
-        let issues = self.to_issues(crate_metadata);
-        info!("{} sonar issues created", issues.len());
-        Ok(issues)
+        let report = serde_json::Deserializer::from_reader(file)
+            .into_iter()
+            .try_fold(
+                sonar::Issues::default(),
+                |mut acc, crate_metadata| -> Result<_, eyre::Error> {
+                    let crate_metadata: CrateMetadata =
+                        crate_metadata.context("failed to be parsed from JSON")?;
+                    let issues = self.to_issues(crate_metadata);
+                    acc.extend(issues);
+                    Ok(acc)
+                },
+            )?;
+        info!("{} sonar issues created", report.len());
+        Ok(report)
     }
 }

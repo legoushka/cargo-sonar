@@ -55,7 +55,7 @@ impl<'lock> Outdated<'lock> {
             engine_id: OUTDATED_ENGINE.to_string(),
             rule_id: format!("{}::{}", OUTDATED_ENGINE, metadata.name),
             severity: sonar::Severity::Minor,
-            r#type: sonar::IssueType::CodeSmell,
+            r#type: sonar::Type::CodeSmell,
             primary_location,
             secondary_locations: Vec::new(),
         }

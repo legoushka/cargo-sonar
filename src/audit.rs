@@ -42,7 +42,7 @@ impl<'lock> Audit<'lock> {
             engine_id: AUDIT_ENGINE.to_string(),
             rule_id,
             severity: sonar::Severity::Major,
-            r#type: sonar::IssueType::Vulnerability,
+            r#type: sonar::Type::Vulnerability,
             primary_location,
             secondary_locations,
         }

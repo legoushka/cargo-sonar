@@ -27,6 +27,8 @@ pub struct Trace {
 }
 
 #[derive(Debug, Deserialize)]
+// ALLOW: Unused fields are part of the deserialized schema from 'cargo-tarpaulin'
+#[allow(dead_code)]
 struct SourceFile {
     path: Vec<String>,
     content: String,

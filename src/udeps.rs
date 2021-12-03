@@ -28,6 +28,8 @@ impl std::fmt::Display for DependencyType {
 }
 
 #[derive(Debug, Deserialize)]
+// ALLOW: Unused fields are part of the deserialized schema from 'cargo-udeps'
+#[allow(dead_code)]
 struct OutcomeUnusedDeps {
     manifest_path: String,
     normal: BTreeSet<String>,
@@ -36,6 +38,8 @@ struct OutcomeUnusedDeps {
 }
 
 #[derive(Debug, Deserialize)]
+// ALLOW: Unused fields are part of the deserialized schema from 'cargo-udeps'
+#[allow(dead_code)]
 struct Outcome {
     success: bool,
     unused_deps: BTreeMap<String, OutcomeUnusedDeps>,
@@ -111,7 +115,7 @@ impl<'lock> Udeps<'lock> {
                                 engine_id: UDEPS_ENGINE.to_string(),
                                 rule_id: format!("{}::{}::{}", UDEPS_ENGINE, dep_type, dep),
                                 severity: sonar::Severity::Info,
-                                r#type: sonar::IssueType::CodeSmell,
+                                r#type: sonar::Type::CodeSmell,
                                 primary_location,
                                 secondary_locations: Vec::new(),
                             }

@@ -63,7 +63,7 @@ impl TryFrom<Message> for sonar::Issue {
                 |diagnostic_code| diagnostic_code.code.clone(),
             );
             let severity = sonar::Severity::from(&message.message.level);
-            let r#type = sonar::IssueType::CodeSmell;
+            let r#type = sonar::Type::CodeSmell;
             let (primary_location, secondary_locations) = match message.message.spans.len() {
                 0 => return Err(Error::NoSpan),
                 n => {

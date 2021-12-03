@@ -11,6 +11,8 @@ use tracing::info;
 const DENY_ENGINE: &str = "deny";
 
 #[derive(Debug, serde::Deserialize)]
+// ALLOW: Unused fields are part of the deserialized schema from 'cargo-deny'
+#[allow(dead_code)]
 pub struct GraphNode {
     name: String,
     version: String,
@@ -23,6 +25,8 @@ pub struct GraphNode {
 }
 
 #[derive(Debug, serde::Deserialize)]
+// ALLOW: Unused fields are part of the deserialized schema from 'cargo-deny'
+#[allow(dead_code)]
 pub struct Label {
     line: usize,
     column: usize,
@@ -30,18 +34,20 @@ pub struct Label {
     span: String,
 }
 
+type AdvisoryReport = rustsec::advisory::Metadata;
+#[derive(Debug, serde::Deserialize)]
+struct LicenseReport {
+    code: String,
+    graphs: Vec<GraphNode>,
+    message: String,
+    labels: Vec<Label>,
+}
+
 #[derive(Debug, serde::Deserialize)]
 #[serde(untagged)]
 enum DenyReport {
-    Advisory {
-        advisory: rustsec::advisory::Metadata,
-    },
-    License {
-        code: String,
-        graphs: Vec<GraphNode>,
-        message: String,
-        labels: Vec<Label>,
-    },
+    Advisory(Box<AdvisoryReport>),
+    License(Box<LicenseReport>),
 }
 
 #[derive(Debug)]
@@ -62,7 +68,7 @@ impl<'lock> Deny<'lock> {
     }
     fn to_issue(&self, deny_report: &DenyReport) -> sonar::Issue {
         match deny_report {
-            DenyReport::Advisory { advisory } => {
+            DenyReport::Advisory(advisory) => {
                 let rule_id = format!("{}::{}", DENY_ENGINE, advisory.id);
                 let message = format!(
                     "{} (see https://github.com/rustsec/advisory-db/blob/main/crates/{}/{}.md)",
@@ -80,23 +86,21 @@ impl<'lock> Deny<'lock> {
                     engine_id: DENY_ENGINE.to_string(),
                     rule_id,
                     severity: sonar::Severity::Major,
-                    r#type: sonar::IssueType::Vulnerability,
+                    r#type: sonar::Type::Vulnerability,
                     primary_location,
                     secondary_locations,
                 }
             }
-            DenyReport::License {
-                code,
-                graphs,
-                message,
-                labels,
-            } => {
-                let graph_node = graphs.get(0).unwrap();
+            DenyReport::License(license) => {
+                let graph_node = license.graphs.get(0).unwrap();
                 let file_path = self.lockfile.lockfile_path.to_string_lossy().to_string();
                 let text_range = self.lockfile.dependency_range(graph_node.name.as_str());
-                let message = labels.iter().fold(message.clone(), |message, label| {
-                    format!("{}.\n`{}` {}", message, label.span, label.message)
-                });
+                let message = license
+                    .labels
+                    .iter()
+                    .fold(license.message.clone(), |message, label| {
+                        format!("{}.\n`{}` {}", message, label.span, label.message)
+                    });
                 let primary_location = sonar::Location {
                     message,
                     file_path,
@@ -105,9 +109,9 @@ impl<'lock> Deny<'lock> {
                 let secondary_locations = Vec::new();
                 sonar::Issue {
                     engine_id: DENY_ENGINE.to_string(),
-                    rule_id: format!("{}::{}", DENY_ENGINE, code),
+                    rule_id: format!("{}::{}", DENY_ENGINE, license.code),
                     severity: sonar::Severity::Info,
-                    r#type: sonar::IssueType::CodeSmell,
+                    r#type: sonar::Type::CodeSmell,
                     primary_location,
                     secondary_locations,
                 }

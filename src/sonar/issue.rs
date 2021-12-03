@@ -13,9 +13,9 @@ pub enum Severity {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-// NOTE: `Bug` is not yet used but is a valid value for the Sonar generic issue format
+// ALLOW: Unused fields are part of the serialized schema for 'sonar-scanner'
 #[allow(dead_code)]
-pub enum IssueType {
+pub enum Type {
     Bug,
     Vulnerability,
     CodeSmell,
@@ -42,7 +42,7 @@ pub struct Issue {
     pub engine_id: String,
     pub rule_id: String,
     pub severity: Severity,
-    pub r#type: IssueType,
+    pub r#type: Type,
     pub primary_location: Location,
     pub secondary_locations: Vec<Location>,
 }

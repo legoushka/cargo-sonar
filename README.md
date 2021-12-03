@@ -71,7 +71,7 @@ You can now configure `sonar-scanner` with `sonar.externalIssuesReportPaths=sona
 ## `cargo-clippy`
 
 ```
-cargo clippy --message-format=json -- --warn clippy::pedantic > clippy.json
+cargo clippy --message-format=json > clippy.json
 ```
 
 ## `cargo-audit`

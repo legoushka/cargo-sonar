@@ -52,7 +52,7 @@ impl<'lock> Outdated<'lock> {
             text_range,
         };
         sonar::Issue {
-            engine_id: OUTDATED_ENGINE.to_string(),
+            engine_id: OUTDATED_ENGINE.to_owned(),
             rule_id: format!("{}::{}", OUTDATED_ENGINE, metadata.name),
             severity: sonar::Severity::Minor,
             r#type: sonar::Type::CodeSmell,

@@ -66,7 +66,7 @@ impl<'lock> Deny<'lock> {
             lockfile,
         }
     }
-    fn to_issue(&self, deny_report: &DenyReport) -> sonar::Issue {
+    fn to_issue(&self, deny_report: DenyReport) -> Option<sonar::Issue> {
         match deny_report {
             DenyReport::Advisory(advisory) => {
                 let rule_id = format!("{}::{}", DENY_ENGINE, advisory.id);
@@ -82,17 +82,18 @@ impl<'lock> Deny<'lock> {
                     text_range,
                 };
                 let secondary_locations = Vec::new();
-                sonar::Issue {
-                    engine_id: DENY_ENGINE.to_string(),
+                let issue = sonar::Issue {
+                    engine_id: DENY_ENGINE.to_owned(),
                     rule_id,
                     severity: sonar::Severity::Major,
                     r#type: sonar::Type::Vulnerability,
                     primary_location,
                     secondary_locations,
-                }
+                };
+                Some(issue)
             }
             DenyReport::License(license) => {
-                let graph_node = license.graphs.get(0).unwrap();
+                let graph_node = license.graphs.get(0)?;
                 let file_path = self.lockfile.lockfile_path.to_string_lossy().to_string();
                 let text_range = self.lockfile.dependency_range(graph_node.name.as_str());
                 let message = license
@@ -107,14 +108,15 @@ impl<'lock> Deny<'lock> {
                     text_range,
                 };
                 let secondary_locations = Vec::new();
-                sonar::Issue {
-                    engine_id: DENY_ENGINE.to_string(),
+                let issue = sonar::Issue {
+                    engine_id: DENY_ENGINE.to_owned(),
                     rule_id: format!("{}::{}", DENY_ENGINE, license.code),
                     severity: sonar::Severity::Info,
                     r#type: sonar::Type::CodeSmell,
                     primary_location,
                     secondary_locations,
-                }
+                };
+                Some(issue)
             }
         }
     }
@@ -141,7 +143,7 @@ impl std::convert::TryInto<sonar::Issues> for Deny<'_> {
                     .with_context(|| format!("failed to deserialize '{}'", s))
             })
             .skip_error_and_debug()
-            .map(|diagnostic| self.to_issue(&diagnostic))
+            .filter_map(|diagnostic| self.to_issue(diagnostic))
             .collect();
         info!("{} sonar issues created", issues.len());
         Ok(issues)

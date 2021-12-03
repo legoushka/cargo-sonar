@@ -61,27 +61,28 @@ impl Tarpaulin {
                 (covered, None, None)
             }
             CoverageStat::Branch(logic_state) => {
-                let mut covered_branches = 0;
+                let mut covered_branches = 0_usize;
                 if logic_state.been_true {
-                    covered_branches += 1;
+                    covered_branches = covered_branches.saturating_add(1);
                 }
                 if logic_state.been_false {
-                    covered_branches += 1;
+                    covered_branches = covered_branches.saturating_add(1);
                 }
                 let covered = covered_branches != 0;
                 (covered, Some(2), Some(covered_branches))
             }
             CoverageStat::Condition(logic_states) => {
-                let branches_to_cover = logic_states.len() * 2;
-                let covered_branches = logic_states.iter().fold(0, |mut total, logic_state| {
-                    if logic_state.been_true {
-                        total += 1;
-                    }
-                    if logic_state.been_false {
-                        total += 1;
-                    }
-                    total
-                });
+                let branches_to_cover = logic_states.len().saturating_mul(2);
+                let covered_branches =
+                    logic_states.iter().fold(0_usize, |mut total, logic_state| {
+                        if logic_state.been_true {
+                            total = total.saturating_add(1);
+                        }
+                        if logic_state.been_false {
+                            total = total.saturating_add(1);
+                        }
+                        total
+                    });
                 let covered = covered_branches != 0;
                 (covered, Some(branches_to_cover), Some(covered_branches))
             }

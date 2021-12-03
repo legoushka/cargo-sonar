@@ -29,7 +29,7 @@ pub enum Error {
 
 impl From<&DiagnosticLevel> for sonar::Severity {
     fn from(level: &DiagnosticLevel) -> Self {
-        match level {
+        match *level {
             DiagnosticLevel::Ice => sonar::Severity::Blocker,
             DiagnosticLevel::Error => sonar::Severity::Critical,
             DiagnosticLevel::Warning => sonar::Severity::Major,
@@ -54,6 +54,9 @@ impl From<&DiagnosticSpan> for sonar::TextRange {
     }
 }
 
+// ALLOW: 'CompilerMessage' has already been ruled out above,
+// so this will never panic
+#[allow(clippy::panic_in_result_fn)]
 impl TryFrom<Message> for sonar::Issue {
     type Error = Error;
     fn try_from(message: Message) -> Result<Self, Self::Error> {
@@ -67,7 +70,7 @@ impl TryFrom<Message> for sonar::Issue {
             let (primary_location, secondary_locations) = match message.message.spans.len() {
                 0 => return Err(Error::NoSpan),
                 n => {
-                    let span = &message.message.spans[0];
+                    let span = message.message.spans.get(0).ok_or(Error::NoSpan)?;
                     let primary_location = sonar::Location {
                         message: message.message.message.clone(),
                         file_path: span.file_name.clone(),
@@ -85,7 +88,7 @@ impl TryFrom<Message> for sonar::Issue {
                 }
             };
             let issue = Self {
-                engine_id: CLIPPY_ENGINE.to_string(),
+                engine_id: CLIPPY_ENGINE.to_owned(),
                 rule_id,
                 severity,
                 r#type,

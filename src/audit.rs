@@ -39,7 +39,7 @@ impl<'lock> Audit<'lock> {
         };
         let secondary_locations = Vec::new();
         sonar::Issue {
-            engine_id: AUDIT_ENGINE.to_string(),
+            engine_id: AUDIT_ENGINE.to_owned(),
             rule_id,
             severity: sonar::Severity::Major,
             r#type: sonar::Type::Vulnerability,

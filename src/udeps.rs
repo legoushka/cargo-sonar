@@ -19,7 +19,7 @@ enum DependencyType {
 
 impl std::fmt::Display for DependencyType {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
+        match *self {
             DependencyType::Normal => write!(f, "normal"),
             DependencyType::Development => write!(f, "development"),
             DependencyType::Build => write!(f, "build"),
@@ -112,7 +112,7 @@ impl<'lock> Udeps<'lock> {
                                 text_range,
                             };
                             sonar::Issue {
-                                engine_id: UDEPS_ENGINE.to_string(),
+                                engine_id: UDEPS_ENGINE.to_owned(),
                                 rule_id: format!("{}::{}::{}", UDEPS_ENGINE, dep_type, dep),
                                 severity: sonar::Severity::Info,
                                 r#type: sonar::Type::CodeSmell,

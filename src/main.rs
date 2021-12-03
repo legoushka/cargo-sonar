@@ -1,3 +1,45 @@
+#![deny(clippy::all, clippy::cargo)]
+// Clippy restrictions
+#![warn(
+    clippy::pedantic,
+    clippy::as_conversions,
+    clippy::create_dir,
+    clippy::dbg_macro,
+    clippy::decimal_literal_representation,
+    clippy::exhaustive_enums,
+    clippy::expect_used,
+    clippy::filetype_is_file,
+    clippy::float_cmp_const,
+    clippy::get_unwrap,
+    clippy::if_then_some_else_none,
+    clippy::indexing_slicing,
+    clippy::integer_arithmetic,
+    clippy::integer_division,
+    clippy::let_underscore_must_use,
+    clippy::lossy_float_literal,
+    clippy::map_err_ignore,
+    clippy::mem_forget,
+    clippy::missing_inline_in_public_items,
+    clippy::mod_module_files,
+    clippy::multiple_inherent_impl,
+    clippy::panic,
+    clippy::panic_in_result_fn,
+    clippy::pattern_type_mismatch,
+    clippy::rest_pat_in_fully_bound_structs,
+    clippy::same_name_method,
+    clippy::unseparated_literal_suffix,
+    clippy::str_to_string,
+    clippy::string_add,
+    clippy::string_to_string,
+    clippy::todo,
+    clippy::unimplemented,
+    clippy::unnecessary_self_imports,
+    clippy::unneeded_field_pattern,
+    clippy::unwrap_in_result,
+    clippy::unwrap_used,
+    clippy::use_debug,
+    clippy::verbose_file_reads
+)]
 #![doc = include_str!("../README.md")]
 
 #[cfg(feature = "audit")]
@@ -82,7 +124,7 @@ fn generate_issues(options: &cli::Command) -> Result<(), color_eyre::Report> {
     };
     let mut issues_report = sonar::Issues::default();
     for issue in &options.issues {
-        match issue {
+        match *issue {
             #[cfg(feature = "audit")]
             cli::Issue::Audit => {
                 use crate::audit::Audit;

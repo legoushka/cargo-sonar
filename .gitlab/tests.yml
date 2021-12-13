@@ -1,5 +1,6 @@
 tests:
   stage: test
+  interruptible: true
   script:
     - cargo test --all-features --all-targets
   

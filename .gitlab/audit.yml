@@ -1,6 +1,7 @@
 audit:
   stage: test
   image: docker.io/dbrgn/cargo-audit:latest
+  interruptible: true
   script:
     # we do not want to fail the pipeline with cargo audit,
     # only produce the JSON output (will be reported to Sonar)

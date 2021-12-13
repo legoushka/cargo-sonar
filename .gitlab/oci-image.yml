@@ -1,6 +1,7 @@
 oci-image-latest:
   image: quay.io/containers/buildah
   stage: deploy
+  interruptible: true
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   script:

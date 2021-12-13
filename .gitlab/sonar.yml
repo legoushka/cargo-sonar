@@ -1,5 +1,6 @@
 cargo-sonar:
   stage: test
+  interruptible: true
   needs:
     - audit
     - clippy

@@ -1,5 +1,6 @@
 clippy:
   stage: test
+  interruptible: true
   script:
     - rustup component add clippy
     - cargo clippy --all-features --all-targets

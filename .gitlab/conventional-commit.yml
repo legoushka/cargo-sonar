@@ -1,5 +1,6 @@
 conventional-commit:
   stage: test
+  interruptible: true
   script:
     - curl --location --output /tmp/cocogitto.tar.gz https://github.com/oknozor/cocogitto/releases/download/4.0.1/cocogitto-4.0.1-x86_64-unknown-linux-musl.tar.gz
     - tar --extract --verbose --gzip --file /tmp/cocogitto.tar.gz --directory /usr/local/bin/ cog

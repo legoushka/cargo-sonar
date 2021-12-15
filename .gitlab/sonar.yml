@@ -22,6 +22,8 @@ sonar:
     - cargo-sonar
   variables:
     SONAR_LOGIN: $SONAR_TOKEN
+  rules:
+    - if: '$SONAR_TOKEN != null'
   script:
     - git fetch --unshallow
     - sonar-scanner

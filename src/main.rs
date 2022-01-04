@@ -180,11 +180,14 @@ fn generate_issues(options: &cli::Command) -> Result<(), color_eyre::Report> {
 fn generate_coverage(options: &cli::Command) -> Result<(), color_eyre::Report> {
     let coverage_report = match options.coverage {
         #[cfg(feature = "tarpaulin")]
-        cli::Coverage::Tarpaulin => {
+        Some(cli::Coverage::Tarpaulin) => {
             use crate::tarpaulin::Tarpaulin;
             let tarpaulin_report: sonar::Coverage =
                 Tarpaulin::new(&options.tarpaulin_path).try_into()?;
             tarpaulin_report
+        }
+        None => {
+            return Ok(());
         }
     };
     let file = File::create(&options.coverage_path).context(format!(

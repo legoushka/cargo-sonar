@@ -56,7 +56,7 @@ pub struct Command {
     #[clap(short, long, value_delimiter = ',')]
     pub issues: Vec<Issue>,
     #[clap(short, long)]
-    pub coverage: Coverage,
+    pub coverage: Option<Coverage>,
     #[cfg(feature = "audit")]
     #[clap(long, default_value = "audit.json")]
     pub audit_path: PathBuf,

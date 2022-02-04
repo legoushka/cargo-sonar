@@ -64,7 +64,7 @@ mod tarpaulin;
 #[cfg(feature = "udeps")]
 mod udeps;
 
-use clap::Parser;
+use clap::Parser as _;
 use eyre::{Context as _, Result};
 use serde::Serialize;
 use std::fs::File;
@@ -93,7 +93,17 @@ fn init_tracer() {
 fn main() -> Result<()> {
     init_tracer();
     color_eyre::install()?;
-    let options = cli::Command::parse();
+    // When calling `cargo sonar` binary, the first 2 arguments are
+    // - `cargo-sonar`
+    // - `sonar`
+    // which is different from calling the binary directly.
+    // If `sonar` is the second argument, we filter it out.
+    let options = cli::Command::parse_from(
+        std::env::args_os()
+            .enumerate()
+            .filter(|(i, args)| !(*i == 1 && args == "sonar"))
+            .map(|(_, args)| args),
+    );
 
     #[cfg(any(
         feature = "audit",

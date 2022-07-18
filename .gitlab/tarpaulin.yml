@@ -2,7 +2,7 @@ tarpaulin:
   stage: test
   interruptible: true
   script:
-    - curl --location --output /tmp/tarpaulin.tar.gz https://github.com/xd009642/tarpaulin/releases/download/0.19.1/cargo-tarpaulin-0.19.1-travis.tar.gz
+    - curl --location --output /tmp/tarpaulin.tar.gz https://github.com/xd009642/tarpaulin/releases/download/0.20.1/cargo-tarpaulin-0.20.1-travis.tar.gz
     - tar --extract --verbose --gzip --file /tmp/tarpaulin.tar.gz --directory /usr/local/bin/ cargo-tarpaulin
     - cargo tarpaulin --all-features --workspace --out json
   artifacts:

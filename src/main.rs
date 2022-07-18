@@ -101,7 +101,7 @@ fn main() -> Result<()> {
     let options = cli::Command::parse_from(
         std::env::args_os()
             .enumerate()
-            .filter(|(i, args)| !(*i == 1 && args == "sonar"))
+            .filter(|&(ref i, ref args)| !(*i == 1 && args == "sonar"))
             .map(|(_, args)| args),
     );
 

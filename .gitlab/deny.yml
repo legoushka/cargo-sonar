@@ -2,8 +2,8 @@ deny:
   stage: test
   interruptible: true
   script:
-    - curl --location --output /tmp/cargo-deny.tar.gz https://github.com/EmbarkStudios/cargo-deny/releases/download/0.11.2/cargo-deny-0.11.2-x86_64-unknown-linux-musl.tar.gz
-    - tar --extract --verbose --gzip --file /tmp/cargo-deny.tar.gz --directory /usr/local/bin/ --strip-components=1 cargo-deny-0.11.2-x86_64-unknown-linux-musl/cargo-deny
+    - curl --location --output /tmp/cargo-deny.tar.gz https://github.com/EmbarkStudios/cargo-deny/releases/download/0.12.1/cargo-deny-0.12.1-x86_64-unknown-linux-musl.tar.gz
+    - tar --extract --verbose --gzip --file /tmp/cargo-deny.tar.gz --directory /usr/local/bin/ --strip-components=1 cargo-deny-0.12.1-x86_64-unknown-linux-musl/cargo-deny
     # we do not want to fail the pipeline with cargo deny,
     # only produce the JSON output (will be reported to Sonar)
     - cargo deny --format json check 2> deny.json || exit 0

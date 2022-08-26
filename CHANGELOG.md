@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [0.12.1](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.12.0..0.12.1) - 2022-08-26
+#### Bug Fixes
+- parsing of audit files works again - ([d1f1561](https://gitlab.com/woshilapin/cargo-sonar/-/commit/d1f156106a352a6ac12730c803c084b7b5512ab3)) - Kateřina Churanová
+
+- - -
+
 ## [0.12.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.11.0..0.12.0) - 2022-07-19
 #### Bug Fixes
 - remove a 'clippy::pattern_type_mismatch' - ([ab0b226](https://gitlab.com/woshilapin/cargo-sonar/-/commit/ab0b226863179c45b22f3f758e35694ff2a9835c)) - Jean SIMARD

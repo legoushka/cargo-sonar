@@ -1,7 +1,8 @@
 # cargo-sonar
 
-`cargo-sonar` help you to use the tools of the Rust community and report the information to Sonarcloud (or Sonarqube).
-You can even set it up in a Continuous Integration so this report is automatically forwarded to Sonar.
+`cargo-sonar` help you to use the tools of the Rust community and report the
+information to Sonarcloud (or Sonarqube). You can even set it up in a Continuous
+Integration so this report is automatically forwarded to Sonar.
 
 # Table of contents
 - [Installation](#installation)
@@ -47,12 +48,18 @@ ${CONTAINER_ENGINE} pull docker.io/woshilapin/cargo-sonar
 ${CONTAINER_ENGINE} run docker.io/woshilapin/cargo-sonar --help
 ```
 
+By default, the working directory in the container is `/tmp`.
+
 # Use
 
-`cargo-sonar` is only a tool to convert reports from other tools into Sonar compatible report (see [Supported tools](#supported-tools)).
-Once the Sonar report is generated, it can be sent to [sonarcloud.io](https://sonarcloud.io) or any [SonarQube](https://www.sonarqube.org/) instance with [`sonar-scanner`](https://docs.sonarqube.org/latest/analysis/scan/sonarscanner/).
+`cargo-sonar` is only a tool to convert reports from other tools into Sonar
+compatible report (see [Supported tools](#supported-tools)). Once the Sonar
+report is generated, it can be sent to [sonarcloud.io](https://sonarcloud.io)
+or any [SonarQube](https://www.sonarqube.org/) instance with
+[`sonar-scanner`](https://docs.sonarqube.org/latest/analysis/scan/sonarscanner/).
 
-First generate a report from any [supported tool](#supported-tools), for example `clippy`.
+First generate a report from any [supported tool](#supported-tools), for example
+`clippy`.
 
 ```
 cargo clippy --message-format > my-clippy-report.json
@@ -64,8 +71,9 @@ Then convert this report.
 cargo sonar --issues clippy --clippy-path my-clippy-report.json
 ```
 
-This creates a file `sonar.json`.
-You can now configure `sonar-scanner` with `sonar.externalIssuesReportPaths=sonar.json` in your `sonar-project.properties` file.
+This creates a file `sonar.json`. You can now configure `sonar-scanner` with
+`sonar.externalIssuesReportPaths=sonar.json` in your `sonar-project.properties`
+file.
 
 # Supported tools
 ## `cargo-clippy`
@@ -105,18 +113,30 @@ cargo +nightly udeps --quiet --workspace --all-features --all-targets --output j
 
 # Examples
 
-The best example out there at the moment is the project `cargo-sonar` itself.
-In the CI, you can see the generation of the [`clippy` report](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/clippy.yml) and the [`audit` report](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/audit.yml).
-Then, `cargo sonar` is [executed](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/sonar.yml) followed by [`sonar-scanner`](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/sonar.yml) with the [`sonar-project.properties` configuration file](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/sonar-project.properties).
-The final result can be seen on [sonarcloud.io](https://sonarcloud.io/project/overview?id=woshilapin_cargo-sonar).
+The best example out there at the moment is the project `cargo-sonar` itself. In
+the CI, you can see the generation of the
+[`clippy` report](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/clippy.yml)
+and the
+[`audit` report](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/audit.yml).
+Then, `cargo sonar` is
+[executed](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/sonar.yml)
+followed by
+[`sonar-scanner`](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/sonar.yml)
+with the
+[`sonar-project.properties` configuration file](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/sonar-project.properties).
+The final result can be seen on
+[sonarcloud.io](https://sonarcloud.io/project/overview?id=woshilapin_cargo-sonar).
 
 # Release
 
-All the release process is automated: each time you push a commit on `main` branch,
-the next version is automatically deduce from the [conventional commit standard](https://www.conventionalcommits.org/en/v1.0.0/) since last tag.
+All the release process is automated: each time you push a commit on `main`
+branch, the next version is automatically deduce from the
+[conventional commit standard](https://www.conventionalcommits.org/en/v1.0.0/)
+since last tag.
 
-Sometimes, the CI might get into a problem. If you need to switch to manual release, here are the steps.
-Below, `1.2.3` is used as an example, please replace with the correct version.
+Sometimes, the CI might get into a problem. If you need to switch to manual
+release, here are the steps. Below, `1.2.3` is used as an example, please
+replace with the correct version.
 
 ## Tagging
 

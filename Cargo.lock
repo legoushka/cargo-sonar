@@ -96,7 +96,7 @@ dependencies = [
 
 [[package]]
 name = "cargo-sonar"
-version = "0.12.1"
+version = "0.13.0"
 dependencies = [
  "cargo_metadata",
  "clap",

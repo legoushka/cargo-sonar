@@ -2,6 +2,14 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [0.14.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.13.0..0.14.0) - 2022-10-20
+#### Continuous Integration
+- attempt to fix weird error on sonar CI - ([2025f2d](https://gitlab.com/woshilapin/cargo-sonar/-/commit/2025f2d04221c6d932954a4bf980c1ca14916046)) - Jean SIMARD
+#### Features
+- define working directory and add documentation - ([9b4d57b](https://gitlab.com/woshilapin/cargo-sonar/-/commit/9b4d57ba8aca11628934a2cc4e6083ac3e394af0)) - Jean SIMARD
+
+- - -
+
 ## [0.13.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.12.1..0.13.0) - 2022-10-20
 #### Features
 - define an entrypoint for the container - ([0ef5ade](https://gitlab.com/woshilapin/cargo-sonar/-/commit/0ef5ade1af5b50aa9cd71a06e52b6fd835c1f199)) - Jean SIMARD

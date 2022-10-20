@@ -8,6 +8,8 @@ cargo-sonar:
     - outdated
     - tarpaulin
     - udeps
+  rules:
+    - if: $SONAR_TOKEN != null && $CI_PIPELINE_SOURCE != 'merge_request_event'
   artifacts:
     paths:
       - sonar-issues.json
@@ -23,8 +25,7 @@ sonar:
   variables:
     SONAR_LOGIN: $SONAR_TOKEN
   rules:
-    - if: '$SONAR_TOKEN != null'
+    - if: $SONAR_TOKEN != null && $CI_PIPELINE_SOURCE != 'merge_request_event'
   script:
     - git fetch --unshallow
     - sonar-scanner
-     

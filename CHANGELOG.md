@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [0.14.1](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.14.0..0.14.1) - 2022-10-21
+#### Bug Fixes
+- all features are optional - ([265acd4](https://gitlab.com/woshilapin/cargo-sonar/-/commit/265acd49ee09c19738f56e9f04b16643f4111a26)) - Jean SIMARD
+
+- - -
+
 ## [0.14.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.13.0..0.14.0) - 2022-10-20
 #### Continuous Integration
 - attempt to fix weird error on sonar CI - ([2025f2d](https://gitlab.com/woshilapin/cargo-sonar/-/commit/2025f2d04221c6d932954a4bf980c1ca14916046)) - Jean SIMARD

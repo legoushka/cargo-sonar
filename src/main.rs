@@ -58,17 +58,31 @@ mod clippy;
 mod deny;
 #[cfg(feature = "outdated")]
 mod outdated;
+#[cfg(any(
+    feature = "audit",
+    feature = "clippy",
+    feature = "deny",
+    feature = "outdated",
+    feature = "udeps",
+    feature = "tarpaulin"
+))]
 mod sonar;
 #[cfg(feature = "tarpaulin")]
 mod tarpaulin;
 #[cfg(feature = "udeps")]
 mod udeps;
 
+#[cfg(any(
+    feature = "audit",
+    feature = "clippy",
+    feature = "deny",
+    feature = "outdated",
+    feature = "udeps",
+    feature = "tarpaulin",
+))]
 use clap::Parser as _;
-use eyre::{Context as _, Result};
-use serde::Serialize;
-use std::fs::File;
-use tracing::{info, Level};
+use eyre::Result;
+use tracing::Level;
 use tracing_subscriber::{prelude::*, EnvFilter};
 
 fn init_tracer() {
@@ -98,6 +112,14 @@ fn main() -> Result<()> {
     // - `sonar`
     // which is different from calling the binary directly.
     // If `sonar` is the second argument, we filter it out.
+    #[cfg(any(
+        feature = "audit",
+        feature = "clippy",
+        feature = "deny",
+        feature = "outdated",
+        feature = "udeps",
+        feature = "tarpaulin",
+    ))]
     let options = cli::Command::parse_from(
         std::env::args_os()
             .enumerate()
@@ -120,7 +142,15 @@ fn main() -> Result<()> {
     Ok(())
 }
 
+#[cfg(any(
+    feature = "audit",
+    feature = "clippy",
+    feature = "deny",
+    feature = "outdated",
+    feature = "udeps"
+))]
 fn generate_issues(options: &cli::Command) -> Result<(), color_eyre::Report> {
+    use eyre::Context as _;
     #[cfg(any(
         feature = "audit",
         feature = "deny",
@@ -171,11 +201,11 @@ fn generate_issues(options: &cli::Command) -> Result<(), color_eyre::Report> {
             }
         }
     }
-    let file = File::create(&options.issues_path).context(format!(
+    let file = std::fs::File::create(&options.issues_path).context(format!(
         "failed to create '{:?}' file",
         &options.issues_path
     ))?;
-    info!("{} sonar issues created", issues_report.len());
+    tracing::info!("{} sonar issues created", issues_report.len());
     #[cfg(not(debug_assertions))]
     let writer = serde_json::to_writer;
     #[cfg(debug_assertions)]
@@ -187,7 +217,10 @@ fn generate_issues(options: &cli::Command) -> Result<(), color_eyre::Report> {
     Ok(())
 }
 
+#[cfg(any(feature = "tarpaulin",))]
 fn generate_coverage(options: &cli::Command) -> Result<(), color_eyre::Report> {
+    use eyre::Context as _;
+    use serde::Serialize;
     let coverage_report = match options.coverage {
         #[cfg(feature = "tarpaulin")]
         Some(cli::Coverage::Tarpaulin) => {
@@ -200,7 +233,7 @@ fn generate_coverage(options: &cli::Command) -> Result<(), color_eyre::Report> {
             return Ok(());
         }
     };
-    let file = File::create(&options.coverage_path).context(format!(
+    let file = std::fs::File::create(&options.coverage_path).context(format!(
         "failed to create '{:?}' file",
         &options.coverage_path
     ))?;

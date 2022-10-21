@@ -1,7 +1,13 @@
 use clap::Parser;
-use eyre::bail;
 use std::path::PathBuf;
 
+#[cfg(any(
+    feature = "audit",
+    feature = "clippy",
+    feature = "deny",
+    feature = "outdated",
+    feature = "udeps"
+))]
 #[derive(Debug)]
 pub enum Issue {
     #[cfg(feature = "audit")]
@@ -16,35 +22,50 @@ pub enum Issue {
     Udeps,
 }
 
+#[cfg(any(
+    feature = "audit",
+    feature = "clippy",
+    feature = "deny",
+    feature = "outdated",
+    feature = "udeps"
+))]
 impl std::str::FromStr for Issue {
     type Err = eyre::Error;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let issue = match s.to_lowercase().as_str() {
+            #[cfg(feature = "audit")]
             "audit" => Issue::Audit,
+            #[cfg(feature = "clippy")]
             "clippy" => Issue::Clippy,
+            #[cfg(feature = "deny")]
             "deny" => Issue::Deny,
+            #[cfg(feature = "outdated")]
             "outdated" => Issue::Outdated,
+            #[cfg(feature = "udeps")]
             "udeps" => Issue::Udeps,
-            _ => bail!("issue '{}' is not supported.", s),
+            _ => eyre::bail!("issue '{}' is not supported.", s),
         };
         Ok(issue)
     }
 }
 
+#[cfg(any(feature = "tarpaulin"))]
 #[derive(Debug)]
 pub enum Coverage {
     #[cfg(feature = "tarpaulin")]
     Tarpaulin,
 }
 
+#[cfg(any(feature = "tarpaulin"))]
 impl std::str::FromStr for Coverage {
     type Err = eyre::Error;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let coverage = match s.to_lowercase().as_str() {
+            #[cfg(feature = "tarpaulin")]
             "tarpaulin" => Coverage::Tarpaulin,
-            _ => bail!("coverage '{}' is not supported.", s),
+            _ => eyre::bail!("coverage '{}' is not supported.", s),
         };
         Ok(coverage)
     }
@@ -53,8 +74,16 @@ impl std::str::FromStr for Coverage {
 #[derive(Debug, Parser)]
 #[clap(version, author)]
 pub struct Command {
+    #[cfg(any(
+        feature = "audit",
+        feature = "clippy",
+        feature = "deny",
+        feature = "outdated",
+        feature = "udeps"
+    ))]
     #[clap(short, long, value_delimiter = ',')]
     pub issues: Vec<Issue>,
+    #[cfg(feature = "tarpaulin")]
     #[clap(short, long)]
     pub coverage: Option<Coverage>,
     #[cfg(feature = "audit")]

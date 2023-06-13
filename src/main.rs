@@ -233,15 +233,14 @@ fn generate_coverage(options: &cli::Command) -> Result<(), color_eyre::Report> {
             return Ok(());
         }
     };
-    let file = std::fs::File::create(&options.coverage_path).context(format!(
+    let mut xml_content = String::new();
+    let mut serializer = quick_xml::se::Serializer::with_root(&mut xml_content, Some("coverage"))?;
+    #[cfg(debug_assertions)]
+    serializer.indent(' ', 2);
+    coverage_report.serialize(serializer)?;
+    std::fs::write(&options.coverage_path, xml_content).context(format!(
         "failed to create '{:?}' file",
         &options.coverage_path
     ))?;
-    #[cfg(not(debug_assertions))]
-    let writer = quick_xml::Writer::new(file);
-    #[cfg(debug_assertions)]
-    let writer = quick_xml::Writer::new_with_indent(file, b' ', 2);
-    let mut serializer = quick_xml::se::Serializer::with_root(writer, Some("coverage"));
-    coverage_report.serialize(&mut serializer)?;
     Ok(())
 }

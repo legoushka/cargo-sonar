@@ -1,4 +1,4 @@
-use clap::Parser;
+use clap::{Parser, ValueEnum};
 use std::path::PathBuf;
 
 #[cfg(any(
@@ -8,7 +8,7 @@ use std::path::PathBuf;
     feature = "outdated",
     feature = "udeps"
 ))]
-#[derive(Debug)]
+#[derive(Debug, ValueEnum, Clone, Copy)]
 pub enum Issue {
     #[cfg(feature = "audit")]
     Audit,
@@ -51,7 +51,7 @@ impl std::str::FromStr for Issue {
 }
 
 #[cfg(any(feature = "tarpaulin"))]
-#[derive(Debug)]
+#[derive(Debug, ValueEnum, Clone, Copy)]
 pub enum Coverage {
     #[cfg(feature = "tarpaulin")]
     Tarpaulin,
@@ -72,7 +72,7 @@ impl std::str::FromStr for Coverage {
 }
 
 #[derive(Debug, Parser)]
-#[clap(version, author)]
+#[command(version, author)]
 pub struct Command {
     #[cfg(any(
         feature = "audit",
@@ -81,31 +81,31 @@ pub struct Command {
         feature = "outdated",
         feature = "udeps"
     ))]
-    #[clap(short, long, value_delimiter = ',')]
+    #[arg(short, long, value_delimiter = ',')]
     pub issues: Vec<Issue>,
     #[cfg(feature = "tarpaulin")]
-    #[clap(short, long)]
+    #[arg(short, long)]
     pub coverage: Option<Coverage>,
     #[cfg(feature = "audit")]
-    #[clap(long, default_value = "audit.json")]
+    #[arg(long, default_value = "audit.json")]
     pub audit_path: PathBuf,
     #[cfg(feature = "clippy")]
-    #[clap(long, default_value = "clippy.json")]
+    #[arg(long, default_value = "clippy.json")]
     pub clippy_path: PathBuf,
     #[cfg(feature = "deny")]
-    #[clap(long, default_value = "deny.json")]
+    #[arg(long, default_value = "deny.json")]
     pub deny_path: PathBuf,
     #[cfg(feature = "outdated")]
-    #[clap(long, default_value = "outdated.json")]
+    #[arg(long, default_value = "outdated.json")]
     pub outdated_path: PathBuf,
     #[cfg(feature = "tarpaulin")]
-    #[clap(long, default_value = "tarpaulin-report.json")]
+    #[arg(long, default_value = "tarpaulin-report.json")]
     pub tarpaulin_path: PathBuf,
     #[cfg(feature = "udeps")]
-    #[clap(long, default_value = "udeps.json")]
+    #[arg(long, default_value = "udeps.json")]
     pub udeps_path: PathBuf,
-    #[clap(long, default_value = "sonar-issues.json")]
+    #[arg(long, default_value = "sonar-issues.json")]
     pub issues_path: PathBuf,
-    #[clap(long, default_value = "sonar-coverage.xml")]
+    #[arg(long, default_value = "sonar-coverage.xml")]
     pub coverage_path: PathBuf,
 }

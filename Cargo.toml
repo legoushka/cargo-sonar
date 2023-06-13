@@ -15,7 +15,7 @@ categories = ["command-line-utilities", "development-tools"]
 
 [dependencies]
 cargo_metadata = { version = "0.15", optional = true }
-clap = { version = "3", features = ["derive", "wrap_help"] }
+clap = { version = "4", features = ["derive", "wrap_help"] }
 color-eyre = "0.6"
 eyre = "0.6"
 quick-xml = { version = "0.29.0", features = ["serialize"], optional = true }

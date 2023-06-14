@@ -2,6 +2,26 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [0.15.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.14.1..0.15.0) - 2023-06-14
+#### Bug Fixes
+- bump to 'typos:1.15.0' - ([9d9c83b](https://gitlab.com/woshilapin/cargo-sonar/-/commit/9d9c83baadeb021d56a956f779699497f47d111e)) - Jean SIMARD
+#### Continuous Integration
+- bump to 'cargo-audit:0.17.6' - ([ace52d7](https://gitlab.com/woshilapin/cargo-sonar/-/commit/ace52d7cf62e8366b6a907b133a41e1f0b9ac64c)) - Jean SIMARD
+- bump to 'cargo-deny:0.13.9' - ([363e446](https://gitlab.com/woshilapin/cargo-sonar/-/commit/363e446a98168903d73a7efdca506c6229f79bbd)) - Jean SIMARD
+- bump to 'cargo-outdated:0.11.2' - ([df866f8](https://gitlab.com/woshilapin/cargo-sonar/-/commit/df866f8ec409710eb9188d3c4c2e74a45f7fb583)) - Jean SIMARD
+- bump to 'cargo-udeps:0.1.40' - ([a399873](https://gitlab.com/woshilapin/cargo-sonar/-/commit/a399873ac5968ba6d16ea6b2859d0b54e574acdb)) - Jean SIMARD
+#### Features
+- bump to 'clap:4.3.3' - ([f49a520](https://gitlab.com/woshilapin/cargo-sonar/-/commit/f49a52022a0a4480088a78eb4673f93c75012158)) - Jean SIMARD
+- cargo update - ([207a69a](https://gitlab.com/woshilapin/cargo-sonar/-/commit/207a69af2313130d82a29eac1f6c101121fdb2f6)) - Jean SIMARD
+- bump to 'cargo_metadata:0.15.4' - ([c7c419b](https://gitlab.com/woshilapin/cargo-sonar/-/commit/c7c419b9d02fc3a15fe9385d62b5e483c584c0f1)) - Jean SIMARD
+- bump to 'color-eyre:0.6.2' - ([2bf783b](https://gitlab.com/woshilapin/cargo-sonar/-/commit/2bf783be91f196e2fe52792411968a054f5441b6)) - Jean SIMARD
+- bump to 'rustsec:0.27.0' - ([1049263](https://gitlab.com/woshilapin/cargo-sonar/-/commit/10492631285cfe5eeb1f4902033dbd9858579c31)) - Jean SIMARD
+- bump to 'quick-xml:0.29.0' - ([6a25470](https://gitlab.com/woshilapin/cargo-sonar/-/commit/6a2547005b5f5f40511216e63aa78890881b5e03)) - Jean SIMARD
+#### Style
+- fix clippy warnings - ([9dc5f1f](https://gitlab.com/woshilapin/cargo-sonar/-/commit/9dc5f1f8e1f3becde0083c6037bd30fadabd9109)) - Jean SIMARD
+
+- - -
+
 ## [0.14.1](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.14.0..0.14.1) - 2022-10-21
 #### Bug Fixes
 - all features are optional - ([265acd4](https://gitlab.com/woshilapin/cargo-sonar/-/commit/265acd49ee09c19738f56e9f04b16643f4111a26)) - Jean SIMARD

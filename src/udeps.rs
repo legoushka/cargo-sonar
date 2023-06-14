@@ -10,7 +10,7 @@ use tracing::{debug, info};
 
 const UDEPS_ENGINE: &str = "udeps";
 
-#[derive(Debug, strum_macros::Display)]
+#[derive(Debug, strum::Display)]
 enum DependencyType {
     #[strum(serialize = "normal")]
     Normal,

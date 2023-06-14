@@ -7,7 +7,7 @@ use std::path::PathBuf;
     feature = "outdated",
     feature = "udeps"
 ))]
-#[derive(Debug, Clone, Copy, clap::ValueEnum, strum_macros::EnumString)]
+#[derive(Debug, Clone, Copy, clap::ValueEnum, strum::EnumString)]
 pub enum Issue {
     #[cfg(feature = "audit")]
     #[strum(serialize = "audit")]
@@ -27,7 +27,7 @@ pub enum Issue {
 }
 
 #[cfg(any(feature = "tarpaulin"))]
-#[derive(Debug, Clone, Copy, clap::ValueEnum, strum_macros::EnumString)]
+#[derive(Debug, Clone, Copy, clap::ValueEnum, strum::EnumString)]
 pub enum Coverage {
     #[cfg(feature = "tarpaulin")]
     #[strum(serialize = "tarpaulin")]

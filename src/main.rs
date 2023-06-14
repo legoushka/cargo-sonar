@@ -234,6 +234,8 @@ fn generate_coverage(options: &cli::Command) -> Result<(), color_eyre::Report> {
         }
     };
     let mut xml_content = String::new();
+    #[allow(unused_mut)]
+    // ALLOW: in some compilation configuration (debug build), 'mut' is needed
     let mut serializer = quick_xml::se::Serializer::with_root(&mut xml_content, Some("coverage"))?;
     #[cfg(debug_assertions)]
     serializer.indent(' ', 2);

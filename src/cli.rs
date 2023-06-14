@@ -1,4 +1,3 @@
-use clap::{Parser, ValueEnum};
 use std::path::PathBuf;
 
 #[cfg(any(
@@ -8,70 +7,34 @@ use std::path::PathBuf;
     feature = "outdated",
     feature = "udeps"
 ))]
-#[derive(Debug, ValueEnum, Clone, Copy)]
+#[derive(Debug, Clone, Copy, clap::ValueEnum, strum_macros::EnumString)]
 pub enum Issue {
     #[cfg(feature = "audit")]
+    #[strum(serialize = "audit")]
     Audit,
     #[cfg(feature = "clippy")]
+    #[strum(serialize = "clippy")]
     Clippy,
     #[cfg(feature = "deny")]
+    #[strum(serialize = "deny")]
     Deny,
     #[cfg(feature = "outdated")]
+    #[strum(serialize = "outdated")]
     Outdated,
     #[cfg(feature = "udeps")]
+    #[strum(serialize = "udeps")]
     Udeps,
 }
 
-#[cfg(any(
-    feature = "audit",
-    feature = "clippy",
-    feature = "deny",
-    feature = "outdated",
-    feature = "udeps"
-))]
-impl std::str::FromStr for Issue {
-    type Err = eyre::Error;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let issue = match s.to_lowercase().as_str() {
-            #[cfg(feature = "audit")]
-            "audit" => Issue::Audit,
-            #[cfg(feature = "clippy")]
-            "clippy" => Issue::Clippy,
-            #[cfg(feature = "deny")]
-            "deny" => Issue::Deny,
-            #[cfg(feature = "outdated")]
-            "outdated" => Issue::Outdated,
-            #[cfg(feature = "udeps")]
-            "udeps" => Issue::Udeps,
-            _ => eyre::bail!("issue '{}' is not supported.", s),
-        };
-        Ok(issue)
-    }
-}
-
 #[cfg(any(feature = "tarpaulin"))]
-#[derive(Debug, ValueEnum, Clone, Copy)]
+#[derive(Debug, Clone, Copy, clap::ValueEnum, strum_macros::EnumString)]
 pub enum Coverage {
     #[cfg(feature = "tarpaulin")]
+    #[strum(serialize = "tarpaulin")]
     Tarpaulin,
 }
 
-#[cfg(any(feature = "tarpaulin"))]
-impl std::str::FromStr for Coverage {
-    type Err = eyre::Error;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let coverage = match s.to_lowercase().as_str() {
-            #[cfg(feature = "tarpaulin")]
-            "tarpaulin" => Coverage::Tarpaulin,
-            _ => eyre::bail!("coverage '{}' is not supported.", s),
-        };
-        Ok(coverage)
-    }
-}
-
-#[derive(Debug, Parser)]
+#[derive(Debug, clap::Parser)]
 #[command(version, author)]
 pub struct Command {
     #[cfg(any(

@@ -10,21 +10,14 @@ use tracing::{debug, info};
 
 const UDEPS_ENGINE: &str = "udeps";
 
-#[derive(Debug)]
+#[derive(Debug, strum_macros::Display)]
 enum DependencyType {
+    #[strum(serialize = "normal")]
     Normal,
+    #[strum(serialize = "development")]
     Development,
+    #[strum(serialize = "build")]
     Build,
-}
-
-impl std::fmt::Display for DependencyType {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match *self {
-            DependencyType::Normal => write!(f, "normal"),
-            DependencyType::Development => write!(f, "development"),
-            DependencyType::Build => write!(f, "build"),
-        }
-    }
 }
 
 #[derive(Debug, Deserialize)]

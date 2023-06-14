@@ -2,8 +2,8 @@ outdated:
   stage: test
   interruptible: true
   script:
-    - curl --output /usr/local/bin/cargo-outdated https://www.tuziwo.info/cargo-outdated-v0.11.1-x86_64-unknown-linux-gnu
-    - chmod a+x /usr/local/bin/cargo-outdated
+    - curl --location --output /tmp/cargo-outdated.tar.gz https://github.com/kbknapp/cargo-outdated/releases/download/v0.11.2/cargo-outdated-0.11.2-x86_64-unknown-linux-musl.tar.gz
+    - tar --extract --verbose --gzip --file /tmp/cargo-outdated.tar.gz --directory /usr/local/bin/ cargo-outdated
     - cargo outdated --depth 1 --format json > outdated.json
   artifacts:
     paths:

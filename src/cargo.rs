@@ -5,7 +5,7 @@ use std::{
     io::{BufRead as _, BufReader},
     path::{Path, PathBuf},
 };
-use tracing::{error, instrument};
+use tracing::error;
 
 #[derive(Debug)]
 pub struct PackageRange {
@@ -62,7 +62,6 @@ enum StateParser {
 impl TryFrom<&Path> for Lockfile {
     type Error = eyre::Error;
 
-    #[instrument(level = "debug")]
     fn try_from(lockfile_path: &Path) -> Result<Self, Self::Error> {
         let lockfile_path = lockfile_path.canonicalize()?;
         let mut dependencies = BTreeMap::new();

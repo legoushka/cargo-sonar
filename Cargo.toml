@@ -36,3 +36,7 @@ deny = ["rustsec"]
 outdated = []
 tarpaulin = ["quick-xml"]
 udeps = []
+
+[dev-dependencies]
+tempfile = "3"
+test-log = { version = "0.2", default-features = false, features = ["trace"] }

@@ -1,0 +1,37 @@
+build:
+  stage: deploy
+  services:
+    - name: docker:dind
+      alias: dockerdaemon
+  variables:
+    # Tell docker CLI how to talk to Docker daemon.
+    DOCKER_HOST: tcp://dockerdaemon:2375/
+    # Use the overlayfs driver for improved performance.
+    DOCKER_DRIVER: overlay2
+    # Disable TLS since we're running inside local network.
+    DOCKER_TLS_CERTDIR: ""
+    # https://github.com/cross-rs/cross/wiki/FAQ#gitlab-ci
+    CROSS_REMOTE: 1
+  script:
+    # Install 'cross'
+    - curl --location --output /tmp/cross.tar.gz https://github.com/cross-rs/cross/releases/download/v0.2.5/cross-x86_64-unknown-linux-musl.tar.gz
+    - tar --extract --verbose --gzip --file /tmp/cross.tar.gz --directory /usr/local/bin/ cross
+    - tar --extract --verbose --gzip --file /tmp/cross.tar.gz --directory /usr/local/bin/ cross-util
+    # Install Docker
+    - apt-get update
+    - apt-get install --yes ca-certificates curl gnupg
+    - install -m 0755 -d /etc/apt/keyrings
+    - curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+    - chmod a+r /etc/apt/keyrings/docker.gpg
+    - echo "deb [arch="$(dpkg --print-architecture)" signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian "$(. /etc/os-release && echo "$VERSION_CODENAME")" stable" | tee /etc/apt/sources.list.d/docker.list > /dev/null
+    - apt-get update
+    - apt-get install --yes docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+    # Build the binary
+    - cross build --release --target x86_64-unknown-linux-musl
+    - 'curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" --upload-file target/x86_64-unknown-linux-musl/release/cargo-sonar "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/cargo-sonar/${CI_COMMIT_REF_NAME}/cargo-sonar-x86_64-unknown-linux-musl"'
+  after_script:
+    - - echo "BUILD_JOB_ID=$CI_JOB_ID" >> .env
+  artifacts:
+    reports:
+      dotenv: .env
+

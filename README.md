@@ -134,6 +134,11 @@ branch, the next version is automatically deduce from the
 [conventional commit standard](https://www.conventionalcommits.org/en/v1.0.0/)
 since last tag.
 
+You can find the release in different places and forms:
+- [crates.io](https://crates.io/crates/cargo-sonar)
+- [Docker container](https://hub.docker.com/r/woshilapin/cargo-sonar)
+- [Binary](https://gitlab.com/woshilapin/cargo-sonar/-/releases)
+
 Sometimes, the CI might get into a problem. If you need to switch to manual
 release, here are the steps. Below, `1.2.3` is used as an example, please
 replace with the correct version.

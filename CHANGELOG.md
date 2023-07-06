@@ -2,6 +2,23 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [0.16.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.15.0..0.16.0) - 2023-07-06
+#### Build system
+- remove useless dependencies - ([4048566](https://gitlab.com/woshilapin/cargo-sonar/-/commit/404856615bc3539eca78734ce71e861656abf709)) - Jean SIMARD
+#### Continuous Integration
+- create a release on 'tag' - ([2be2575](https://gitlab.com/woshilapin/cargo-sonar/-/commit/2be25752002ceef68d82d069e530c87c5f6141bb)) - Jean SIMARD
+- add coverage reporting for Gitlab - ([924eb88](https://gitlab.com/woshilapin/cargo-sonar/-/commit/924eb88f4802eee63dad27ed1665576ff62f66df)) - Jean SIMARD
+- add coverage generation and push to CodeCov - ([41b1e20](https://gitlab.com/woshilapin/cargo-sonar/-/commit/41b1e20ae5d0463a20542884982efa7f42a21a02)) - Jean SIMARD
+#### Documentation
+- update documentation for releases - ([e3a25b6](https://gitlab.com/woshilapin/cargo-sonar/-/commit/e3a25b66c3729554777be63adbbc37e007632366)) - Jean SIMARD
+#### Refactoring
+- use 'strum' with 'derive' feature - ([218625d](https://gitlab.com/woshilapin/cargo-sonar/-/commit/218625d3a1c5f0232db4896b0e642628a8980987)) - Jean SIMARD
+- use 'strum' for enums - ([a54169f](https://gitlab.com/woshilapin/cargo-sonar/-/commit/a54169f12023cc42b42d070b80aad1f815ab7deb)) - Jean SIMARD
+#### Tests
+- add tests for 'clippy' conversion - ([b542cec](https://gitlab.com/woshilapin/cargo-sonar/-/commit/b542cec40e2cb0b720456614fdf8a37f13c1a3e0)) - Jean SIMARD
+
+- - -
+
 ## [0.15.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.14.1..0.15.0) - 2023-06-14
 #### Bug Fixes
 - bump to 'typos:1.15.0' - ([9d9c83b](https://gitlab.com/woshilapin/cargo-sonar/-/commit/9d9c83baadeb021d56a956f779699497f47d111e)) - Jean SIMARD

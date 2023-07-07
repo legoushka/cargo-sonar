@@ -1,0 +1,44 @@
+comment:
+  layout: "diff, files, components"
+
+component_management:
+  default_rules:
+    statuses:
+      - type: project
+        target: auto
+  individual_components:
+    - component_id: audit
+      name: audit
+      paths:
+        - src/audit.rs
+        - src/audit/*
+    - component_id: clippy
+      name: clippy
+      paths:
+        - src/clippy.rs
+        - src/clippy/*
+    - component_id: deny
+      name: deny
+      paths:
+        - src/deny.rs
+        - src/deny/*
+    - component_id: outdated
+      name: outdated
+      paths:
+        - src/outdated.rs
+        - src/outdated/*
+    - component_id: sonar
+      name: sonar
+      paths:
+        - src/sonar.rs
+        - src/sonar/*
+    - component_id: tarpaulin
+      name: tarpaulin
+      paths:
+        - src/tarpaulin.rs
+        - src/tarpaulin/*
+    - component_id: udeps
+      name: udeps
+      paths:
+        - src/udeps.rs
+        - src/udeps/*

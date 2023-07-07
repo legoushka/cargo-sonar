@@ -13,7 +13,8 @@ tests:
     - chmod a+x /usr/local/bin/codecov
     - codecov --token ${CODECOV_TOKEN} --file codecov.json --feature fixes
     # Code coverage for Gitlab
-    - cargo llvm-cov nextest --all-features --all-targets --cobertura --output-path cobertura.xml
+    - cargo llvm-cov --remap-path-prefix nextest --all-features --all-targets --cobertura --output-path cobertura.xml
+    - sed --in-place "s+<source></source>+<source>${PWD}</source>+" cobertura.xml
   artifacts:
     reports:
       coverage_report:

@@ -8,10 +8,10 @@ tests:
     - curl --location --output /tmp/cargo-llvm-cov.tar.gz https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.5.20/cargo-llvm-cov-x86_64-unknown-linux-musl.tar.gz
     - tar --extract --verbose --gzip --file /tmp/cargo-llvm-cov.tar.gz --directory /usr/local/bin/ cargo-llvm-cov
     # Code coverage for Codecov
-    - cargo llvm-cov nextest --all-features --all-targets --lcov --output-path lcov.info
+    - cargo llvm-cov nextest --all-features --all-targets --codecov --output-path codecov.json
     - curl --output /usr/local/bin/codecov https://uploader.codecov.io/latest/linux/codecov
     - chmod a+x /usr/local/bin/codecov
-    - codecov --token ${CODECOV_TOKEN} --file lcov.info --feature fixes
+    - codecov --token ${CODECOV_TOKEN} --file codecov.json --feature fixes
     # Code coverage for Gitlab
     - cargo llvm-cov nextest --all-features --all-targets --cobertura --output-path cobertura.xml
   artifacts:

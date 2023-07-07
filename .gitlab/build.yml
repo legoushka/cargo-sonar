@@ -1,5 +1,8 @@
 build:
   stage: deploy
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   services:
     - name: docker:dind
       alias: dockerdaemon
@@ -28,6 +31,7 @@ build:
     - apt-get install --yes docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
     # Build the binary
     - cross build --release --target x86_64-unknown-linux-musl
+    # Upload to package registry
     - 'curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" --upload-file target/x86_64-unknown-linux-musl/release/cargo-sonar "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/cargo-sonar/${CI_COMMIT_REF_NAME}/cargo-sonar-x86_64-unknown-linux-musl"'
   after_script:
     - - echo "BUILD_JOB_ID=$CI_JOB_ID" >> .env

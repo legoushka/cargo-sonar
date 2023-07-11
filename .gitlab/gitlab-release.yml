@@ -12,5 +12,6 @@ gitlab-release:
     description: '$CI_COMMIT_TAG'
     assets:
       links:
-        - name: cargo-sonar-x86_64-linux-unknown-musl
+        - name: cargo-sonar-x86_64-unknown-linux-musl
+          filepath: /bin/x86_64-unknown-linux-musl/cargo-sonar
           url: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/cargo-sonar/${CI_COMMIT_TAG}/cargo-sonar-x86_64-unknown-linux-musl

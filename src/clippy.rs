@@ -344,7 +344,6 @@ mod tests {
         assert_eq!(issue.primary_location.file_path, "src/clippy.rs");
         assert_eq!(issue.primary_location.message, "used `unimplemented!()`, `unreachable!()`, `todo!()`, `panic!()` or assertion in a function that returns `Result`");
         assert_eq!(issue.primary_location.text_range.start_line, 156);
-        assert_eq!(issue.primary_location.text_range.start_line, 156);
         assert_eq!(issue.primary_location.text_range.end_line, 156);
         assert_eq!(issue.primary_location.text_range.start_column, 4);
         assert_eq!(issue.primary_location.text_range.end_column, 11);

@@ -2,6 +2,21 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [0.17.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.16.0..0.17.0) - 2023-07-11
+#### Bug Fixes
+- release target are now correct - ([8b49d2d](https://gitlab.com/woshilapin/cargo-sonar/-/commit/8b49d2d2861982064dde81b4c3a3e2b0f9322037)) - Jean SIMARD
+#### Continuous Integration
+- do not 'build' on merge requests - ([1a6ec84](https://gitlab.com/woshilapin/cargo-sonar/-/commit/1a6ec84612b5191f62d74179d14afc98563c544e)) - Jean SIMARD
+#### Features
+- configure correctly for 'cargo-binstall' - ([db96bd1](https://gitlab.com/woshilapin/cargo-sonar/-/commit/db96bd1fa61b77b881a4e9ae7afb8f04193b419d)) - Jean SIMARD
+#### Tests
+- add test for 'udeps' - ([05b47cb](https://gitlab.com/woshilapin/cargo-sonar/-/commit/05b47cbae6940df5481c739802610dc2b8c69f1e)) - Jean SIMARD
+- configuration for codecov - ([d140fde](https://gitlab.com/woshilapin/cargo-sonar/-/commit/d140fdee9932e40b31ed998a004be54efb14043f)) - Jean SIMARD
+- fix cobertura report for Gitlab's use - ([8947aed](https://gitlab.com/woshilapin/cargo-sonar/-/commit/8947aedaca41d6b7f2292669371e7c058813c080)) - Jean SIMARD
+- use 'codecov' functionality from 'cargo-llvm-cov' - ([b52b231](https://gitlab.com/woshilapin/cargo-sonar/-/commit/b52b23141e35a6c0af790c71358232a07ec34978)) - Jean SIMARD
+
+- - -
+
 ## [0.16.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.15.0..0.16.0) - 2023-07-06
 #### Build system
 - remove useless dependencies - ([4048566](https://gitlab.com/woshilapin/cargo-sonar/-/commit/404856615bc3539eca78734ce71e861656abf709)) - Jean SIMARD

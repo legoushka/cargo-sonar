@@ -13,6 +13,10 @@ repository = "https://gitlab.com/woshilapin/cargo-sonar"
 keywords = ["cargo", "cli", "sonar"]
 categories = ["command-line-utilities", "development-tools"]
 
+[package.metadata.binstall]
+pkg-url = "{ repo }/-/releases/{ version }/downloads/bin/{ target }/cargo-sonar"
+pkg-fmt = "bin"
+
 [dependencies]
 cargo_metadata = { version = "0.15", optional = true }
 clap = { version = "4", features = ["derive", "wrap_help"] }

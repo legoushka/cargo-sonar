@@ -6,9 +6,10 @@ Integration so this report is automatically forwarded to Sonar.
 
 # Table of contents
 - [Installation](#installation)
-  - [From source](#from-source)
-  - [From crates.io](#from-cratesio)
+  - [From binary](#from-binary)
   - [From Docker/Podman](#from-dockerpodman)
+  - [From crates.io](#from-cratesio)
+  - [From source](#from-source)
 - [Use](#use)
 - [Supported tools](#supported-tools)
   - [`cargo-clippy`](#cargo-clippy)
@@ -24,14 +25,28 @@ Integration so this report is automatically forwarded to Sonar.
 - [Todo list](#todo-list)
 
 # Installation
-## From source
+## From binary
+
+If you use [`cargo-binstall`](https://github.com/cargo-bins/cargo-binstall),
+you can install `cargo-sonar` with the following.
 
 ```
-git clone https://gitlab.com/woshilapin/cargo-sonar
-cd cargo-sonar
-cargo install --path .
+cargo binstall cargo-sonar
 cargo sonar --help
 ```
+
+You can also download the binary directly from the
+[release page](https://gitlab.com/woshilapin/cargo-sonar/-/releases).
+
+## From Docker/Podman
+
+```
+export CONTAINER_ENGINE=docker # or CONTAINER_ENGINE=podman
+${CONTAINER_ENGINE} pull docker.io/woshilapin/cargo-sonar
+${CONTAINER_ENGINE} run docker.io/woshilapin/cargo-sonar --help
+```
+
+By default, the working directory in the container is `/tmp`.
 
 ## From crates.io
 

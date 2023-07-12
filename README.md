@@ -57,6 +57,16 @@ cargo sonar --help
 
 ## From Docker/Podman
 
+The OCI images are hosted on the Gitlab container registry of the project.
+
+```
+export CONTAINER_ENGINE=docker # or CONTAINER_ENGINE=podman
+${CONTAINER_ENGINE} pull registry.gitlab.com/woshilapin/cargo-sonar
+${CONTAINER_ENGINE} run registry.gitlab.com/woshilapin/cargo-sonar --help
+```
+
+If you prefer DockerHub, you can also pull them from DockerHub.
+
 ```
 export CONTAINER_ENGINE=docker # or CONTAINER_ENGINE=podman
 ${CONTAINER_ENGINE} pull docker.io/woshilapin/cargo-sonar

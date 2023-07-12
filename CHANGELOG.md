@@ -2,6 +2,14 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [0.18.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.17.0..0.18.0) - 2023-07-12
+#### Continuous Integration
+- push OCI images to Gitlab registry - ([8476438](https://gitlab.com/woshilapin/cargo-sonar/-/commit/847643875041eb3d524094e56c8d72e0ec644d27)) - Jean SIMARD
+#### Documentation
+- update installation instructions - ([a824348](https://gitlab.com/woshilapin/cargo-sonar/-/commit/a824348149f2075570dd8078ae883750b03afaa8)) - Jean SIMARD
+
+- - -
+
 ## [0.17.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.16.0..0.17.0) - 2023-07-11
 #### Bug Fixes
 - release target are now correct - ([8b49d2d](https://gitlab.com/woshilapin/cargo-sonar/-/commit/8b49d2d2861982064dde81b4c3a3e2b0f9322037)) - Jean SIMARD

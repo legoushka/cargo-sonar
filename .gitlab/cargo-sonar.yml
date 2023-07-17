@@ -1,0 +1,21 @@
+cargo-sonar:
+  image: rust:latest
+  stage: test
+  interruptible: true
+  needs:
+    - cargo-audit
+    - cargo-clippy
+    - cargo-deny
+    - cargo-outdated
+    - cargo-udeps
+  rules:
+    - if: $SONAR_TOKEN != null
+  script:
+    - cargo run --bin cargo-sonar -- --issues audit,clippy,deny,outdated,udeps
+    - cargo run --bin cargo-codeclimate -- --issues audit,clippy,deny,outdated,udeps
+  artifacts:
+    reports:
+      codequality: codeclimate.json
+    paths:
+      - sonar-issues.json
+      - sonar-coverage.xml

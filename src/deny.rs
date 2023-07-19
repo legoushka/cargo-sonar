@@ -1,12 +1,12 @@
-use crate::{cargo::Lockfile, sonar};
+use crate::{cargo::Lockfile, Category, Location, Severity};
+use dyn_iter::{DynIter, IntoDynIterator as _};
 use eyre::{Context as _, Result};
-use skip_error::SkipError;
 use std::{
     fs::File,
     io::{BufRead as _, BufReader},
-    path::PathBuf,
+    path::Path,
 };
-use tracing::info;
+use tracing::warn;
 
 const DENY_ENGINE: &str = "deny";
 
@@ -35,8 +35,9 @@ pub struct Label {
 }
 
 type AdvisoryReport = rustsec::advisory::Metadata;
+
 #[derive(Debug, serde::Deserialize)]
-struct LicenseReport {
+pub struct LicenseReport {
     code: String,
     graphs: Vec<GraphNode>,
     message: String,
@@ -45,107 +46,249 @@ struct LicenseReport {
 
 #[derive(Debug, serde::Deserialize)]
 #[serde(untagged)]
-enum DenyReport {
+pub enum Report {
     Advisory(Box<AdvisoryReport>),
     License(Box<LicenseReport>),
 }
 
-#[derive(Debug)]
 pub struct Deny<'lock> {
-    json: PathBuf,
-    lockfile: &'lock Lockfile,
+    issues: DynIter<'lock, Issue<'lock>>,
 }
 
 impl<'lock> Deny<'lock> {
-    pub fn new<P>(json: P, lockfile: &'lock Lockfile) -> Self
+    /// Create a Deny parser for issues
+    ///
+    /// # Errors
+    /// May fail reading and parsing the file (IO errors).
+    pub fn try_new<P>(json: P, lockfile: &'lock Lockfile) -> Result<Self>
     where
-        P: Into<PathBuf>,
+        P: AsRef<Path>,
     {
-        Self {
-            json: json.into(),
-            lockfile,
-        }
-    }
-    fn to_issue(&self, deny_report: DenyReport) -> Option<sonar::Issue> {
-        match deny_report {
-            DenyReport::Advisory(advisory) => {
-                let rule_id = format!("{}::{}", DENY_ENGINE, advisory.id);
-                let message = format!(
-                    "{} (see https://github.com/rustsec/advisory-db/blob/main/crates/{}/{}.md)",
-                    advisory.title, advisory.package, advisory.id
-                );
-                let file_path = self.lockfile.lockfile_path.to_string_lossy().to_string();
-                let text_range = self.lockfile.dependency_range(advisory.package.as_str());
-                let primary_location = sonar::Location {
-                    message,
-                    file_path,
-                    text_range,
-                };
-                let secondary_locations = Vec::new();
-                let issue = sonar::Issue {
-                    engine_id: DENY_ENGINE.to_owned(),
-                    rule_id,
-                    severity: sonar::Severity::Major,
-                    r#type: sonar::Type::Vulnerability,
-                    primary_location,
-                    secondary_locations,
-                };
-                Some(issue)
-            }
-            DenyReport::License(license) => {
-                let graph_node = license.graphs.get(0)?;
-                let file_path = self.lockfile.lockfile_path.to_string_lossy().to_string();
-                let text_range = self.lockfile.dependency_range(graph_node.name.as_str());
-                let message = license
-                    .labels
-                    .iter()
-                    .fold(license.message.clone(), |message, label| {
-                        format!("{}.\n`{}` {}", message, label.span, label.message)
-                    });
-                let primary_location = sonar::Location {
-                    message,
-                    file_path,
-                    text_range,
-                };
-                let secondary_locations = Vec::new();
-                let issue = sonar::Issue {
-                    engine_id: DENY_ENGINE.to_owned(),
-                    rule_id: format!("{}::{}", DENY_ENGINE, license.code),
-                    severity: sonar::Severity::Info,
-                    r#type: sonar::Type::CodeSmell,
-                    primary_location,
-                    secondary_locations,
-                };
-                Some(issue)
-            }
-        }
-    }
-}
-
-impl std::convert::TryInto<sonar::Issues> for Deny<'_> {
-    type Error = eyre::Error;
-
-    fn try_into(self) -> Result<sonar::Issues> {
-        let file = File::open(&self.json).with_context(|| {
+        let file = File::open(json.as_ref()).with_context(|| {
             format!(
                 "failed to open 'cargo-deny' report from '{:?}' file",
-                self.json
+                json.as_ref(),
             )
         })?;
         let reader = BufReader::new(file);
-        let issues: sonar::Issues = reader
+        let issues = reader
             .lines()
             .flatten()
             .flat_map(|line| serde_json::from_str::<serde_json::Value>(&line))
             .filter_map(|value| value.get("fields").map(ToString::to_string))
-            .map(|s| {
-                serde_json::from_str::<DenyReport>(&s)
-                    .with_context(|| format!("failed to deserialize '{}'", s))
+            .filter_map(move |s| match serde_json::from_str::<Report>(&s) {
+                Ok(deny_report) => Some((lockfile, deny_report)),
+                Err(e) => {
+                    warn!("failed to deserialize '{s}': {e}");
+                    None
+                }
             })
-            .skip_error_and_debug()
-            .filter_map(|diagnostic| self.to_issue(diagnostic))
-            .collect();
-        info!("{} sonar issues created", issues.len());
-        Ok(issues)
+            .into_dyn_iter();
+        let deny = Self { issues };
+        Ok(deny)
+    }
+}
+
+impl<'lock> Iterator for Deny<'lock> {
+    type Item = Issue<'lock>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        self.issues.next()
+    }
+}
+
+pub type Issue<'lock> = (&'lock Lockfile, Report);
+
+impl<'lock> crate::Issue for Issue<'lock> {
+    fn analyzer_id(&self) -> String {
+        DENY_ENGINE.to_string()
+    }
+
+    fn issue_id(&self) -> String {
+        match &self.1 {
+            Report::Advisory(advisory) => advisory.id.to_string(),
+            Report::License(license) => license.code.clone(),
+        }
+    }
+
+    fn fingerprint(&self) -> md5::Digest {
+        match &self.1 {
+            Report::Advisory(advisory) => {
+                md5::compute(format!("{}:{}", advisory.package, advisory.id))
+            }
+            Report::License(license) => md5::compute(license.code.clone()),
+        }
+    }
+
+    fn category(&self) -> Category {
+        match &self.1 {
+            Report::Advisory(_) => Category::Security,
+            Report::License(_) => Category::Style,
+        }
+    }
+
+    fn severity(&self) -> Severity {
+        match &self.1 {
+            Report::Advisory(_) => Severity::Major,
+            Report::License(_) => Severity::Info,
+        }
+    }
+
+    fn location(&self) -> Option<Location> {
+        let crate_name = match &self.1 {
+            Report::Advisory(advisory) => advisory.package.to_string(),
+            Report::License(license) => license.graphs.get(0)?.name.to_string(),
+        };
+        let message = match &self.1 {
+            Report::Advisory(advisory) => format!(
+                "{} (see https://github.com/rustsec/advisory-db/blob/main/crates/{}/{}.md)",
+                advisory.title, advisory.package, advisory.id
+            ),
+            Report::License(license) => license
+                .labels
+                .iter()
+                .fold(license.message.clone(), |message, label| {
+                    format!("{}.\n`{}` {}", message, label.span, label.message)
+                }),
+        };
+        let location = Location {
+            path: self.0.lockfile_path.clone(),
+            range: self.0.dependency_range(&crate_name),
+            message,
+        };
+        Some(location)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{
+        Category, Issue as _, Position, Severity, TextRange,
+        {cargo::PackageRange, deny::Deny, Lockfile},
+    };
+    use std::{io::Write as _, path::PathBuf};
+    use test_log::test;
+
+    #[test]
+    fn single_issue() {
+        let json = r##"{
+          "fields": {
+            "code": "B004",
+            "graphs": [
+              {
+                "name": "tracing-subscriber",
+                "parents": [
+                  {
+                    "name": "tracing-error",
+                    "parents": [
+                      {
+                        "name": "color-eyre",
+                        "parents": [
+                          {
+                            "name": "cargo-sonar",
+                            "version": "0.8.1"
+                          }
+                        ],
+                        "version": "0.5.11"
+                      },
+                      {
+                        "name": "color-spantrace",
+                        "parents": [
+                          {
+                            "name": "color-eyre",
+                            "repeat": true,
+                            "version": "0.5.11"
+                          }
+                        ],
+                        "version": "0.1.6"
+                      }
+                    ],
+                    "version": "0.1.2"
+                  }
+                ],
+                "version": "0.2.25"
+              },
+              {
+                "name": "tracing-subscriber",
+                "parents": [
+                  {
+                    "name": "cargo-sonar",
+                    "version": "0.8.1"
+                  }
+                ],
+                "version": "0.3.2"
+              }
+            ],
+            "labels": [
+              {
+                "column": 1,
+                "line": 93,
+                "message": "lock entries",
+                "span": "tracing-subscriber 0.2.25 registry+https://github.com/rust-lang/crates.io-index\ntracing-subscriber 0.3.2 registry+https://github.com/rust-lang/crates.io-index"
+              }
+            ],
+            "message": "found 2 duplicate entries for crate 'tracing-subscriber'",
+            "severity": "warning"
+          },
+          "type": "diagnostic"
+        }"##;
+        let json = json.to_owned().replace('\n', "");
+        let mut deny_json = tempfile::NamedTempFile::new().unwrap();
+        write!(deny_json, "{}", json).unwrap();
+
+        let lockfile = Lockfile {
+            lockfile_path: PathBuf::from("Cargo.lock"),
+            dependencies: [(
+                "tracing-subscriber".to_string(),
+                PackageRange {
+                    range: TextRange {
+                        start: Position {
+                            line: 935,
+                            column: 1,
+                        },
+                        end: Position {
+                            line: 951,
+                            column: 2,
+                        },
+                    },
+                    name_range: TextRange {
+                        start: Position {
+                            line: 936,
+                            column: 9,
+                        },
+                        end: Position {
+                            line: 936,
+                            column: 26,
+                        },
+                    },
+                    version_range: TextRange {
+                        start: Position {
+                            line: 937,
+                            column: 12,
+                        },
+                        end: Position {
+                            line: 937,
+                            column: 17,
+                        },
+                    },
+                },
+            )]
+            .into_iter()
+            .collect(),
+        };
+
+        let mut deny = Deny::try_new(deny_json.path(), &lockfile).unwrap();
+        let issue = deny.next().unwrap();
+        assert_eq!(issue.analyzer_id(), "deny");
+        assert_eq!(issue.issue_uid(), "deny::B004");
+        assert!(matches!(issue.severity(), Severity::Info));
+        assert!(matches!(issue.category(), Category::Style));
+        let location = issue.location().unwrap();
+        assert_eq!(location.path, PathBuf::from("Cargo.lock"));
+        assert_eq!(location.message, "found 2 duplicate entries for crate 'tracing-subscriber'.\n`tracing-subscriber 0.2.25 registry+https://github.com/rust-lang/crates.io-index\ntracing-subscriber 0.3.2 registry+https://github.com/rust-lang/crates.io-index` lock entries");
+        assert_eq!(location.range.start.line, 935);
+        assert_eq!(location.range.end.line, 951);
+        assert_eq!(location.range.start.column, 1);
+        assert_eq!(location.range.end.column, 2);
     }
 }

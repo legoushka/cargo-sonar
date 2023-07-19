@@ -1,4 +1,4 @@
-use crate::sonar::TextRange;
+use crate::{Position, TextRange};
 use std::{
     collections::BTreeMap,
     fs::File,
@@ -26,13 +26,11 @@ impl Lockfile {
             || {
                 error!("failed to find a corresponding text range for dependency '{}'. This is probably a bug in `cargo-sonar`, if you can please report an issue at https://gitlab.com/woshilapin/cargo-sonar/-/issues, we'd be happy to try and fix it.", name);
                 TextRange {
-                    start_line: 1,
-                    end_line: 1,
-                    start_column: 0,
-                    end_column: 1,
+                    start: Position { line:1, column:0 },
+                    end: Position { line:1, column:1 },
                 }
             },
-            |ranges| ranges.range.clone(),
+            |ranges| ranges.range,
         )
     }
 }
@@ -77,10 +75,14 @@ impl TryFrom<&Path> for Lockfile {
                     .rfind('"')
                     .unwrap_or_else(|| line.len().saturating_sub(1));
                 TextRange {
-                    start_line: line_num,
-                    end_line: line_num,
-                    start_column,
-                    end_column,
+                    start: Position {
+                        line: line_num,
+                        column: start_column,
+                    },
+                    end: Position {
+                        line: line_num,
+                        column: end_column,
+                    },
                 }
             };
             match state {
@@ -117,10 +119,14 @@ impl TryFrom<&Path> for Lockfile {
                     version_range,
                 } if line.is_empty() => {
                     let range = TextRange {
-                        start_line,
-                        end_line: line_num,
-                        start_column: 0,
-                        end_column: 0,
+                        start: Position {
+                            line: start_line,
+                            column: 0,
+                        },
+                        end: Position {
+                            line: line_num,
+                            column: 0,
+                        },
                     };
                     let package_range = PackageRange {
                         range,

@@ -21,8 +21,9 @@ pkg-fmt = "bin"
 cargo_metadata = { version = "0.15", optional = true }
 clap = { version = "4", features = ["derive", "wrap_help"] }
 color-eyre = "0.6"
+dyn-iter = { version = "1.0", optional = true }
 eyre = "0.6"
-quick-xml = { version = "0.29.0", features = ["serialize"], optional = true }
+md5 = "0.7"
 rustsec = { version = "0.27.0", default-features = false, optional = true }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
@@ -33,13 +34,14 @@ tracing = { version = "0.1", features = ["log", "release_max_level_info"] }
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [features]
-audit = ["rustsec"]
-clippy = ["cargo_metadata"]
-default = ["audit", "clippy", "deny", "outdated", "tarpaulin", "udeps"]
-deny = ["rustsec"]
-outdated = []
-tarpaulin = ["quick-xml"]
-udeps = []
+audit = ["dyn-iter", "rustsec"]
+clippy = ["dyn-iter", "cargo_metadata"]
+codeclimate = []
+default = ["audit", "clippy", "codeclimate", "deny", "outdated", "sonar", "udeps"]
+deny = ["dyn-iter", "rustsec"]
+outdated = ["dyn-iter"]
+sonar = []
+udeps = ["dyn-iter"]
 
 [dev-dependencies]
 tempfile = "3"

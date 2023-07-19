@@ -1,157 +1,147 @@
-use crate::sonar;
+use crate::{Category, Location, Position, Severity, TextRange};
 use cargo_metadata::{
     diagnostic::{DiagnosticLevel, DiagnosticSpan},
-    Message,
+    CompilerMessage, Message,
 };
-use eyre::Context as _;
-use skip_error::SkipError as _;
+use dyn_iter::IntoDynIterator as _;
+use eyre::Context;
 use std::{
     fs::File,
     io::{BufRead as _, BufReader},
-    path::PathBuf,
+    path::{Path, PathBuf},
 };
-use tracing::{error, info};
 
 const CLIPPY_ENGINE: &str = "clippy";
 
 #[derive(Debug)]
 pub struct Clippy {
-    json: PathBuf,
-}
-
-#[derive(Debug, thiserror::Error)]
-pub enum Error {
-    #[error("no span defined to report an error")]
-    NoSpan,
-    #[error("the message of type '{0}' are not handled")]
-    InvalidMessage(&'static str),
-}
-
-impl From<&DiagnosticLevel> for sonar::Severity {
-    fn from(level: &DiagnosticLevel) -> Self {
-        match *level {
-            DiagnosticLevel::Ice => sonar::Severity::Blocker,
-            DiagnosticLevel::Error => sonar::Severity::Critical,
-            DiagnosticLevel::Warning => sonar::Severity::Major,
-            DiagnosticLevel::FailureNote => sonar::Severity::Minor,
-            _ => sonar::Severity::Info,
-        }
-    }
-}
-
-impl From<&DiagnosticSpan> for sonar::TextRange {
-    fn from(span: &DiagnosticSpan) -> Self {
-        Self {
-            start_line: span.line_start,
-            end_line: span.line_end,
-            // FIXME: we should actually check if spans have a column bound on
-            // an line end and remove 1 if this is the case.
-            // clippy does consider the end-of-line character
-            // but sonar-scanner does not and check for validity
-            start_column: span.column_start.saturating_sub(1),
-            end_column: span.column_end.saturating_sub(1),
-        }
-    }
-}
-
-// ALLOW: 'CompilerMessage' has already been ruled out above,
-// so this will never panic
-#[allow(clippy::panic_in_result_fn)]
-impl TryFrom<Message> for sonar::Issue {
-    type Error = Error;
-    fn try_from(message: Message) -> Result<Self, Self::Error> {
-        if let Message::CompilerMessage(message) = message {
-            let rule_id = message.message.code.as_ref().map_or_else(
-                || String::from("clippy"),
-                |diagnostic_code| diagnostic_code.code.clone(),
-            );
-            let severity = sonar::Severity::from(&message.message.level);
-            let r#type = sonar::Type::CodeSmell;
-            let (primary_location, secondary_locations) = match message.message.spans.len() {
-                0 => return Err(Error::NoSpan),
-                n => {
-                    let span = message.message.spans.get(0).ok_or(Error::NoSpan)?;
-                    let primary_location = sonar::Location {
-                        message: message.message.message.clone(),
-                        file_path: span.file_name.clone(),
-                        text_range: sonar::TextRange::from(span),
-                    };
-                    let secondary_locations = (1..n)
-                        .filter_map(|idx| message.message.spans.get(idx))
-                        .map(|span| sonar::Location {
-                            message: message.message.message.clone(),
-                            file_path: span.file_name.clone(),
-                            text_range: sonar::TextRange::from(span),
-                        })
-                        .collect();
-                    (primary_location, secondary_locations)
-                }
-            };
-            let issue = Self {
-                engine_id: CLIPPY_ENGINE.to_owned(),
-                rule_id,
-                severity,
-                r#type,
-                primary_location,
-                secondary_locations,
-            };
-            Ok(issue)
-        } else {
-            let kind = match message {
-                Message::CompilerArtifact(_) => "compiler-artifact",
-                Message::CompilerMessage(_) => {
-                    unreachable!("'CompilerMessage' has already been parsed above")
-                }
-                Message::BuildScriptExecuted(_) => "build-script-executed",
-                Message::BuildFinished(_) => "build-finished",
-                Message::TextLine(_) => "text-line",
-                _ => "unknown",
-            };
-            Err(Error::InvalidMessage(kind))
-        }
-    }
+    compiler_messages: dyn_iter::DynIter<'static, CompilerMessage>,
 }
 
 impl Clippy {
-    pub fn new<P>(json: P) -> Self
+    /// Create a Clippy parser for issues
+    ///
+    /// # Errors
+    /// May fail reading and parsing the file (IO errors).
+    pub fn try_new<P>(json_path: P) -> eyre::Result<Self>
     where
-        P: Into<PathBuf>,
+        P: AsRef<Path>,
     {
-        Self { json: json.into() }
-    }
-}
-
-impl std::convert::TryInto<sonar::Issues> for Clippy {
-    type Error = eyre::Error;
-
-    fn try_into(self) -> Result<sonar::Issues, Self::Error> {
-        let file = File::open(&self.json).with_context(|| {
+        let file = File::open(json_path.as_ref()).with_context(|| {
             format!(
                 "failed to open 'cargo-clippy' report from '{:?}' file",
-                self.json
+                json_path.as_ref()
             )
         })?;
         let reader = BufReader::new(file);
-        let issues: sonar::Issues = reader
+        let compiler_messages = reader
             .lines()
             .flatten()
             .flat_map(|line| serde_json::from_str::<cargo_metadata::Message>(&line))
-            .map(sonar::Issue::try_from)
-            .skip_error_and_debug()
-            .collect();
-        info!("{} sonar issues created", issues.len());
-        Ok(issues)
+            .filter_map(|message| {
+                if let Message::CompilerMessage(compiler_message) = message {
+                    Some(compiler_message)
+                } else {
+                    None
+                }
+            })
+            .into_dyn_iter();
+        let clippy = Self { compiler_messages };
+        Ok(clippy)
+    }
+}
+
+impl Iterator for Clippy {
+    type Item = CompilerMessage;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        self.compiler_messages.next()
+    }
+}
+
+impl From<&DiagnosticLevel> for Severity {
+    fn from(level: &DiagnosticLevel) -> Self {
+        match *level {
+            DiagnosticLevel::Ice => Severity::Blocker,
+            DiagnosticLevel::Error => Severity::Critical,
+            DiagnosticLevel::Warning => Severity::Major,
+            DiagnosticLevel::FailureNote => Severity::Minor,
+            _ => Severity::Info,
+        }
+    }
+}
+
+impl From<&DiagnosticSpan> for TextRange {
+    fn from(span: &DiagnosticSpan) -> Self {
+        TextRange {
+            start: Position {
+                line: span.line_start,
+                column: span.column_start.saturating_sub(1),
+            },
+            end: Position {
+                line: span.line_end,
+                column: span.column_end.saturating_sub(1),
+            },
+        }
+    }
+}
+
+pub type Issue = CompilerMessage;
+impl crate::Issue for Issue {
+    fn analyzer_id(&self) -> String {
+        CLIPPY_ENGINE.to_string()
+    }
+
+    fn issue_id(&self) -> String {
+        self.message.code.as_ref().map_or_else(
+            || String::from("unknown"),
+            |diagnostic_code| {
+                diagnostic_code
+                    .code
+                    .trim_start_matches("clippy::")
+                    .to_string()
+            },
+        )
+    }
+
+    fn fingerprint(&self) -> md5::Digest {
+        md5::compute(&self.message.message)
+    }
+
+    fn category(&self) -> Category {
+        Category::Style
+    }
+
+    fn severity(&self) -> Severity {
+        Severity::from(&self.message.level)
+    }
+
+    fn location(&self) -> Option<Location> {
+        self.message.spans.get(0).map(|span| Location {
+            path: PathBuf::from(&span.file_name),
+            range: TextRange::from(span),
+            message: self.message.message.clone(),
+        })
+    }
+
+    fn other_locations(&self) -> Vec<Location> {
+        self.message
+            .spans
+            .iter()
+            .skip(1)
+            .map(|span| Location {
+                path: PathBuf::from(&span.file_name),
+                range: TextRange::from(span),
+                message: self.message.message.clone(),
+            })
+            .collect()
     }
 }
 
 #[cfg(test)]
-#[allow(clippy::unwrap_used)]
 mod tests {
-    use crate::{
-        clippy::Clippy,
-        sonar::{Issues, Severity, Type},
-    };
-    use std::io::Write as _;
+    use crate::{clippy::Clippy, Category, Issue as _, Severity};
+    use std::{io::Write as _, path::PathBuf};
     use test_log::test;
 
     #[test]
@@ -333,20 +323,18 @@ mod tests {
         let mut clippy_json = tempfile::NamedTempFile::new().unwrap();
         write!(clippy_json, "{}", json).unwrap();
 
-        let clippy = Clippy::new(clippy_json.path());
-        let issues: Issues = clippy.try_into().unwrap();
-        assert_eq!(issues.len(), 1);
-        let mut issues_iter = issues.into_iter();
-        let issue = issues_iter.next().unwrap();
-        assert_eq!(issue.engine_id, "clippy");
-        assert_eq!(issue.rule_id, "clippy::panic_in_result_fn");
-        assert!(matches!(issue.severity, Severity::Major));
-        assert!(matches!(issue.r#type, Type::CodeSmell));
-        assert_eq!(issue.primary_location.file_path, "src/clippy.rs");
-        assert_eq!(issue.primary_location.message, "used `unimplemented!()`, `unreachable!()`, `todo!()`, `panic!()` or assertion in a function that returns `Result`");
-        assert_eq!(issue.primary_location.text_range.start_line, 156);
-        assert_eq!(issue.primary_location.text_range.end_line, 156);
-        assert_eq!(issue.primary_location.text_range.start_column, 4);
-        assert_eq!(issue.primary_location.text_range.end_column, 11);
+        let mut clippy = Clippy::try_new(clippy_json.path()).unwrap();
+        let issue = clippy.next().unwrap();
+        assert_eq!(issue.analyzer_id(), "clippy");
+        assert_eq!(issue.issue_uid(), "clippy::panic_in_result_fn");
+        assert!(matches!(issue.severity(), Severity::Major));
+        assert!(matches!(issue.category(), Category::Style));
+        let location = issue.location().unwrap();
+        assert_eq!(location.path, PathBuf::from("src/clippy.rs"));
+        assert_eq!(location.message, "used `unimplemented!()`, `unreachable!()`, `todo!()`, `panic!()` or assertion in a function that returns `Result`");
+        assert_eq!(location.range.start.line, 156);
+        assert_eq!(location.range.end.line, 156);
+        assert_eq!(location.range.start.column, 4);
+        assert_eq!(location.range.end.column, 11);
     }
 }

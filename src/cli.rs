@@ -26,12 +26,12 @@ pub enum Issue {
     Udeps,
 }
 
-#[cfg(feature = "tarpaulin")]
 #[derive(Debug, Clone, Copy, clap::ValueEnum, strum::EnumString)]
-pub enum Coverage {
-    #[cfg(feature = "tarpaulin")]
-    #[strum(serialize = "tarpaulin")]
-    Tarpaulin,
+pub enum IssuesFormat {
+    #[strum(serialize = "sonar")]
+    Sonar,
+    #[strum(serialize = "codeclimate")]
+    CodeClimate,
 }
 
 #[derive(Debug, clap::Parser)]
@@ -46,9 +46,6 @@ pub struct Command {
     ))]
     #[arg(short, long, value_delimiter = ',')]
     pub issues: Vec<Issue>,
-    #[cfg(feature = "tarpaulin")]
-    #[arg(short, long)]
-    pub coverage: Option<Coverage>,
     #[cfg(feature = "audit")]
     #[arg(long, default_value = "audit.json")]
     pub audit_path: PathBuf,
@@ -61,9 +58,6 @@ pub struct Command {
     #[cfg(feature = "outdated")]
     #[arg(long, default_value = "outdated.json")]
     pub outdated_path: PathBuf,
-    #[cfg(feature = "tarpaulin")]
-    #[arg(long, default_value = "tarpaulin-report.json")]
-    pub tarpaulin_path: PathBuf,
     #[cfg(feature = "udeps")]
     #[arg(long, default_value = "udeps.json")]
     pub udeps_path: PathBuf,
@@ -71,4 +65,8 @@ pub struct Command {
     pub issues_path: PathBuf,
     #[arg(long, default_value = "sonar-coverage.xml")]
     pub coverage_path: PathBuf,
+    #[arg(long, default_value = "sonar")]
+    pub issues_format: IssuesFormat,
+    #[arg(long, default_value = "codeclimate.json")]
+    pub codeclimate_path: PathBuf,
 }

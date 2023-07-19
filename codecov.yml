@@ -32,11 +32,6 @@ component_management:
       paths:
         - src/sonar.rs
         - src/sonar/*
-    - component_id: tarpaulin
-      name: tarpaulin
-      paths:
-        - src/tarpaulin.rs
-        - src/tarpaulin/*
     - component_id: udeps
       name: udeps
       paths:

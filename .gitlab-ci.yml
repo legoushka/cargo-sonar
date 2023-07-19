@@ -10,7 +10,6 @@ include:
   - .gitlab/format.yml
   - .gitlab/outdated.yml
   - .gitlab/udeps.yml
-  - .gitlab/tarpaulin.yml
   - .gitlab/tests.yml
   - .gitlab/typos.yml
   - .gitlab/sonar.yml

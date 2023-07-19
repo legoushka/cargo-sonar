@@ -3,9 +3,9 @@
 
 audit.json
 clippy.json
+codeclimate.json
 deny.json
 outdated.json
-tarpaulin-report.json
-udeps.json
 sonar-coverage.xml
 sonar-issues.json
+udeps.json

@@ -1,7 +1,7 @@
-use crate::{cargo::Lockfile, sonar};
-use eyre::{Context, Result};
-use std::{fs::File, path::PathBuf};
-use tracing::info;
+use crate::{cargo::Lockfile, Category, Location, Severity};
+use dyn_iter::IntoDynIterator as _;
+use eyre::{Context as _, Result};
+use std::{fs::File, path::Path};
 
 const OUTDATED_ENGINE: &str = "outdated";
 
@@ -23,76 +23,173 @@ pub struct Metadata {
 
 #[derive(Debug)]
 pub struct Outdated<'lock> {
-    json: PathBuf,
-    lockfile: &'lock Lockfile,
+    issues: dyn_iter::DynIter<'lock, Issue<'lock>>,
+}
+
+impl<'lock> Iterator for Outdated<'lock> {
+    type Item = Issue<'lock>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        self.issues.next()
+    }
 }
 
 impl<'lock> Outdated<'lock> {
-    pub fn new<P>(json: P, lockfile: &'lock Lockfile) -> Self
+    /// Create a Outdated parser for issues
+    ///
+    /// # Errors
+    /// May fail reading and parsing the file (IO errors).
+    pub fn try_new<P>(json: P, lockfile: &'lock Lockfile) -> Result<Self>
     where
-        P: Into<PathBuf>,
+        P: AsRef<Path>,
     {
-        Self {
-            json: json.into(),
-            lockfile,
-        }
-    }
-
-    #[allow(clippy::needless_pass_by_value)]
-    fn to_issue(&self, crate_name: &str, metadata: Metadata) -> sonar::Issue {
-        let message = format!(
-            "'{}' in crate '{}' is outdated and can be updated up to '{}'",
-            metadata.name, crate_name, metadata.latest
-        );
-        let file_path = self.lockfile.lockfile_path.to_string_lossy().to_string();
-        let text_range = self.lockfile.dependency_range(metadata.name.as_str());
-        let primary_location = sonar::Location {
-            message,
-            file_path,
-            text_range,
-        };
-        sonar::Issue {
-            engine_id: OUTDATED_ENGINE.to_owned(),
-            rule_id: format!("{}::{}", OUTDATED_ENGINE, metadata.name),
-            severity: sonar::Severity::Minor,
-            r#type: sonar::Type::CodeSmell,
-            primary_location,
-            secondary_locations: Vec::new(),
-        }
-    }
-
-    pub(crate) fn to_issues(&self, crate_metadata: CrateMetadata) -> sonar::Issues {
-        crate_metadata
+        let file = File::open(json.as_ref()).with_context(|| {
+            format!(
+                "failed to open 'cargo-outdated' report from '{:?}' file",
+                json.as_ref()
+            )
+        })?;
+        let crate_metadata =
+            serde_json::from_reader::<_, CrateMetadata>(file).with_context(|| {
+                format!(
+                    "failed to be parsed as a '{}'",
+                    std::any::type_name::<CrateMetadata>()
+                )
+            })?;
+        let issues = crate_metadata
             .dependencies
             .into_iter()
-            .map(|dependency| self.to_issue(&crate_metadata.crate_name, dependency))
-            .collect()
+            .map(move |dependency| (lockfile, crate_metadata.crate_name.clone(), dependency))
+            .into_dyn_iter();
+        let outdated = Self { issues };
+        Ok(outdated)
     }
 }
 
-impl std::convert::TryInto<sonar::Issues> for Outdated<'_> {
-    type Error = eyre::Error;
+pub type CrateName = String;
+pub type Issue<'lock> = (&'lock Lockfile, CrateName, Metadata);
 
-    fn try_into(self) -> Result<sonar::Issues> {
-        let file = File::open(&self.json).with_context(|| {
-            format!(
-                "failed to open 'cargo-outdated' report from '{:?}' file",
-                self.json
-            )
-        })?;
-        let report = serde_json::Deserializer::from_reader(file)
-            .into_iter()
-            .try_fold(
-                sonar::Issues::default(),
-                |mut acc, crate_metadata| -> Result<_, eyre::Error> {
-                    let crate_metadata: CrateMetadata =
-                        crate_metadata.context("failed to be parsed from JSON")?;
-                    let issues = self.to_issues(crate_metadata);
-                    acc.extend(issues);
-                    Ok(acc)
+impl<'lock> crate::Issue for Issue<'lock> {
+    fn analyzer_id(&self) -> String {
+        OUTDATED_ENGINE.to_string()
+    }
+
+    fn issue_id(&self) -> String {
+        self.2.name.clone()
+    }
+
+    fn fingerprint(&self) -> md5::Digest {
+        md5::compute(format!("{}:{}", self.1, self.2.name))
+    }
+
+    fn category(&self) -> Category {
+        Category::Security
+    }
+
+    fn severity(&self) -> Severity {
+        Severity::Minor
+    }
+
+    fn location(&self) -> Option<Location> {
+        let message = format!(
+            "'{}' in crate '{}' is outdated and can be updated up to '{}'",
+            &self.2.name, &self.1, &self.2.latest
+        );
+        let path = self.0.lockfile_path.clone();
+        let range = self.0.dependency_range(self.2.name.as_str());
+        let location = Location {
+            path,
+            range,
+            message,
+        };
+        Some(location)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{
+        Category, Issue as _, Position, Severity, TextRange,
+        {cargo::PackageRange, outdated::Outdated, Lockfile},
+    };
+    use std::{io::Write as _, path::PathBuf};
+    use test_log::test;
+
+    #[test]
+    fn single_issue() {
+        let json = r##"{
+          "crate_name": "cargo-sonar",
+          "dependencies": [
+            {
+              "name": "clap",
+              "project": "4.3.8",
+              "compat": "4.3.16",
+              "latest": "4.3.16",
+              "kind": "Normal",
+              "platform": null
+            }
+          ]
+        }"##;
+        let json = json.to_owned().replace('\n', "");
+        let mut outdated_json = tempfile::NamedTempFile::new().unwrap();
+        write!(outdated_json, "{}", json).unwrap();
+
+        let lockfile = Lockfile {
+            lockfile_path: PathBuf::from("Cargo.lock"),
+            dependencies: [(
+                "clap".to_string(),
+                PackageRange {
+                    range: TextRange {
+                        start: Position {
+                            line: 175,
+                            column: 1,
+                        },
+                        end: Position {
+                            line: 184,
+                            column: 2,
+                        },
+                    },
+                    name_range: TextRange {
+                        start: Position {
+                            line: 176,
+                            column: 9,
+                        },
+                        end: Position {
+                            line: 176,
+                            column: 12,
+                        },
+                    },
+                    version_range: TextRange {
+                        start: Position {
+                            line: 177,
+                            column: 12,
+                        },
+                        end: Position {
+                            line: 177,
+                            column: 16,
+                        },
+                    },
                 },
-            )?;
-        info!("{} sonar issues created", report.len());
-        Ok(report)
+            )]
+            .into_iter()
+            .collect(),
+        };
+
+        let mut outdated = Outdated::try_new(outdated_json.path(), &lockfile).unwrap();
+        let issue = outdated.next().unwrap();
+        assert_eq!(issue.analyzer_id(), "outdated");
+        assert_eq!(issue.issue_uid(), "outdated::clap");
+        assert!(matches!(issue.severity(), Severity::Minor));
+        assert!(matches!(issue.category(), Category::Security));
+        let location = issue.location().unwrap();
+        assert_eq!(location.path, PathBuf::from("Cargo.lock"));
+        assert_eq!(
+            location.message,
+            "'clap' in crate 'cargo-sonar' is outdated and can be updated up to '4.3.16'"
+        );
+        assert_eq!(location.range.start.line, 175);
+        assert_eq!(location.range.end.line, 184);
+        assert_eq!(location.range.start.column, 1);
+        assert_eq!(location.range.end.column, 2);
     }
 }

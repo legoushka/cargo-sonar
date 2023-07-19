@@ -1,17 +1,17 @@
-use crate::{cargo::Lockfile, sonar};
-use eyre::{Context, Result};
-use serde::Deserialize;
+use crate::{cargo::Lockfile, Category, Location, Severity};
+use dyn_iter::{DynIter, IntoDynIterator as _};
+use eyre::{Context as _, Result};
+use md5::Digest;
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs::File,
-    path::PathBuf,
+    path::Path,
 };
-use tracing::{debug, info};
 
 const UDEPS_ENGINE: &str = "udeps";
 
-#[derive(Debug, strum::Display)]
-enum DependencyType {
+#[derive(Debug, Clone, Copy, strum::Display)]
+pub enum DependencyType {
     #[strum(serialize = "normal")]
     Normal,
     #[strum(serialize = "development")]
@@ -20,7 +20,7 @@ enum DependencyType {
     Build,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, serde::Deserialize)]
 // ALLOW: Unused fields are part of the deserialized schema from 'cargo-udeps'
 #[allow(dead_code)]
 struct OutcomeUnusedDeps {
@@ -30,7 +30,25 @@ struct OutcomeUnusedDeps {
     build: BTreeSet<String>,
 }
 
-#[derive(Debug, Deserialize)]
+impl OutcomeUnusedDeps {
+    fn dependencies(self) -> impl Iterator<Item = (DependencyType, DependencyName)> {
+        self.normal
+            .into_iter()
+            .map(|normal_dep| (DependencyType::Normal, normal_dep))
+            .chain(
+                self.development
+                    .into_iter()
+                    .map(|development_dep| (DependencyType::Development, development_dep)),
+            )
+            .chain(
+                self.build
+                    .into_iter()
+                    .map(|build_dep| (DependencyType::Build, build_dep)),
+            )
+    }
+}
+
+#[derive(Debug, serde::Deserialize)]
 // ALLOW: Unused fields are part of the deserialized schema from 'cargo-udeps'
 #[allow(dead_code)]
 struct Outcome {
@@ -40,114 +58,100 @@ struct Outcome {
 }
 
 pub struct Udeps<'lock> {
-    json: PathBuf,
-    lockfile: &'lock Lockfile,
+    issues: DynIter<'lock, Issue<'lock>>,
 }
 
-fn extract_package_name(package_id: &str) -> Option<String> {
-    package_id
-        .split_ascii_whitespace()
-        .next()
-        .map(str::to_owned)
+impl<'lock> Iterator for Udeps<'lock> {
+    type Item = Issue<'lock>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        self.issues.next()
+    }
 }
 
 impl<'lock> Udeps<'lock> {
-    pub fn new<P>(json: P, lockfile: &'lock Lockfile) -> Self
+    /// Create a Udeps parser for issues
+    ///
+    /// # Errors
+    /// May fail reading and parsing the file (IO errors).
+    pub fn try_new<P>(json: P, lockfile: &'lock Lockfile) -> Result<Self>
     where
-        P: Into<PathBuf>,
+        P: AsRef<Path>,
     {
-        Self {
-            json: json.into(),
-            lockfile,
-        }
-    }
-
-    #[allow(clippy::needless_pass_by_value)]
-    fn to_issues(&self, outcome: Outcome) -> sonar::Issues {
-        if outcome.success {
-            return sonar::Issues::default();
-        }
-        outcome
+        let file = File::open(json.as_ref()).with_context(|| {
+            format!(
+                "failed to open 'cargo-udeps' report from '{:?}' file",
+                json.as_ref()
+            )
+        })?;
+        let outcome = serde_json::from_reader::<_, Outcome>(file).with_context(|| {
+            format!(
+                "failed to be parsed as a '{}'",
+                std::any::type_name::<Outcome>(),
+            )
+        })?;
+        let issues = outcome
             .unused_deps
-            .iter()
-            .filter_map(|(package_id, outcome_unused)| {
-                extract_package_name(package_id).map(|package_name| {
-                    outcome_unused
-                        .normal
-                        .iter()
-                        .map(|normal_dep| (DependencyType::Normal, normal_dep))
-                        .chain(
-                            outcome_unused.development.iter().map(|development_dep| {
-                                (DependencyType::Development, development_dep)
-                            }),
-                        )
-                        .chain(
-                            outcome_unused
-                                .build
-                                .iter()
-                                .map(|build_dep| (DependencyType::Build, build_dep)),
-                        )
-                        .map(move |(dep_type, dep)| {
-                            debug!(
-                                "{} dependency '{}' found in package '{}'",
-                                dep_type, dep, package_name
-                            );
-                            let message = format!(
-                                "Dependency '{}' is unused as a {} dependency in package '{}'",
-                                dep, dep_type, package_name,
-                            );
-                            let file_path =
-                                self.lockfile.lockfile_path.to_string_lossy().to_string();
-                            let text_range = self.lockfile.dependency_range(dep);
-                            let primary_location = sonar::Location {
-                                message,
-                                file_path,
-                                text_range,
-                            };
-                            sonar::Issue {
-                                engine_id: UDEPS_ENGINE.to_owned(),
-                                rule_id: format!("{}::{}::{}", UDEPS_ENGINE, dep_type, dep),
-                                severity: sonar::Severity::Info,
-                                r#type: sonar::Type::CodeSmell,
-                                primary_location,
-                                secondary_locations: Vec::new(),
-                            }
+            .into_iter()
+            .filter_map(move |(package_id, outcome_unused)| {
+                package_id
+                    .split_ascii_whitespace()
+                    .next()
+                    .map(str::to_owned)
+                    .map(move |package_name| {
+                        outcome_unused.dependencies().map(move |(dep_type, dep)| {
+                            (lockfile, package_name.clone(), dep_type, dep.clone())
                         })
-                })
+                    })
             })
             .flatten()
-            .collect()
+            .into_dyn_iter();
+        let udeps = Self { issues };
+        Ok(udeps)
     }
 }
 
-impl std::convert::TryInto<sonar::Issues> for Udeps<'_> {
-    type Error = eyre::Error;
+pub type PackageName = String;
+pub type DependencyName = String;
+pub type Issue<'lock> = (&'lock Lockfile, PackageName, DependencyType, DependencyName);
 
-    fn try_into(self) -> Result<sonar::Issues> {
-        let file = File::open(&self.json).with_context(|| {
-            format!(
-                "failed to open 'cargo-udeps' report from '{:?}' file",
-                self.json
-            )
-        })?;
-        let outcome = serde_json::from_reader::<_, Outcome>(file)
-            .context("failed to be parsed as a 'rustsec::report::Report'")?;
-        let issues = self.to_issues(outcome);
-        info!("{} sonar issues created", issues.len());
-        Ok(issues)
+impl<'lock> crate::Issue for Issue<'lock> {
+    fn analyzer_id(&self) -> String {
+        UDEPS_ENGINE.to_string()
+    }
+    fn issue_id(&self) -> String {
+        format!("{}::{}", self.2, self.3)
+    }
+    fn fingerprint(&self) -> Digest {
+        md5::compute(format!("{}::{}::{}", self.1, self.2, self.3))
+    }
+    fn category(&self) -> Category {
+        Category::Security
+    }
+    fn severity(&self) -> Severity {
+        Severity::Minor
+    }
+    fn location(&self) -> Option<Location> {
+        let message = format!(
+            "Dependency '{}' is unused as a {} dependency in package '{}'",
+            self.3, self.2, self.1,
+        );
+        let path = self.0.lockfile_path.clone();
+        let range = self.0.dependency_range(&self.3);
+        let location = Location {
+            path,
+            range,
+            message,
+        };
+        Some(location)
     }
 }
 
 #[cfg(test)]
-#[allow(clippy::unwrap_used)]
 mod tests {
+    use crate::{udeps::Udeps, Category, Issue as _, Severity};
     use std::io::Write as _;
     use test_log::test;
-
-    use crate::{
-        sonar::{Issues, Severity, Type},
-        udeps::Udeps,
-    };
 
     #[test]
     fn single_issue() {
@@ -193,26 +197,21 @@ mod tests {
 
         let lockfile = crate::cargo::Lockfile::try_from(cargo_lock_toml.path()).unwrap();
 
-        let udeps = Udeps::new(udeps_json.path(), &lockfile);
-        let issues: Issues = udeps.try_into().unwrap();
-        assert_eq!(issues.len(), 1);
-        let mut issues_iter = issues.into_iter();
-        let issue = issues_iter.next().unwrap();
-        assert_eq!(issue.engine_id, "udeps");
-        assert_eq!(issue.rule_id, "udeps::normal::if_chain");
-        assert!(matches!(issue.severity, Severity::Info));
-        assert!(matches!(issue.r#type, Type::CodeSmell));
+        let mut udeps = Udeps::try_new(udeps_json.path(), &lockfile).unwrap();
+        let issue = udeps.next().unwrap();
+        assert_eq!(issue.analyzer_id(), "udeps");
+        assert_eq!(issue.issue_uid(), "udeps::normal::if_chain");
+        assert!(matches!(issue.severity(), Severity::Minor));
+        assert!(matches!(issue.category(), Category::Security));
+        let location = issue.location().unwrap();
+        assert_eq!(location.path, cargo_lock_toml.path());
         assert_eq!(
-            issue.primary_location.file_path,
-            cargo_lock_toml.path().to_str().unwrap()
-        );
-        assert_eq!(
-            issue.primary_location.message,
+            location.message,
             "Dependency 'if_chain' is unused as a normal dependency in package 'useless'"
         );
-        assert_eq!(issue.primary_location.text_range.start_line, 1);
-        assert_eq!(issue.primary_location.text_range.end_line, 1);
-        assert_eq!(issue.primary_location.text_range.start_column, 0);
-        assert_eq!(issue.primary_location.text_range.end_column, 1);
+        assert_eq!(location.range.start.line, 1);
+        assert_eq!(location.range.end.line, 1);
+        assert_eq!(location.range.start.column, 0);
+        assert_eq!(location.range.end.column, 1);
     }
 }

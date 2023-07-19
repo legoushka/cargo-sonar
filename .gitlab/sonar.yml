@@ -6,16 +6,18 @@ cargo-sonar:
     - clippy
     - deny
     - outdated
-    - tarpaulin
     - udeps
   rules:
     - if: $SONAR_TOKEN != null && $CI_PIPELINE_SOURCE != 'merge_request_event'
+  script:
+    - cargo run --bin cargo-sonar -- --issues audit,clippy,deny,outdated,udeps
+    - cargo run --bin cargo-codeclimate -- --issues audit,clippy,deny,outdated,udeps
   artifacts:
     paths:
       - sonar-issues.json
       - sonar-coverage.xml
-  script:
-    - cargo run -- --issues audit,clippy,deny,outdated,udeps --coverage tarpaulin
+    reports:
+      codequality: codeclimate.json
   
 sonar:
   stage: test

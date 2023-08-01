@@ -2,6 +2,14 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [0.19.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.18.0..0.19.0) - 2023-08-01
+#### Continuous Integration
+- add release for 'aarch64-unknown-linux-musl' - ([c0eb3db](https://gitlab.com/woshilapin/cargo-sonar/-/commit/c0eb3dbd5c735f7b7a2da4128a69b914ac8572b2)) - Jean SIMARD
+#### Style
+- fix clippy warnings - ([d435100](https://gitlab.com/woshilapin/cargo-sonar/-/commit/d435100919b2707e9f5062638fb3014b8c8612b5)) - Jean SIMARD
+
+- - -
+
 ## [0.18.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.17.0..0.18.0) - 2023-07-12
 #### Continuous Integration
 - push OCI images to Gitlab registry - ([8476438](https://gitlab.com/woshilapin/cargo-sonar/-/commit/847643875041eb3d524094e56c8d72e0ec644d27)) - Jean SIMARD

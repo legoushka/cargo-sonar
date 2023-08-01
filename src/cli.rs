@@ -26,7 +26,7 @@ pub enum Issue {
     Udeps,
 }
 
-#[cfg(any(feature = "tarpaulin"))]
+#[cfg(feature = "tarpaulin")]
 #[derive(Debug, Clone, Copy, clap::ValueEnum, strum::EnumString)]
 pub enum Coverage {
     #[cfg(feature = "tarpaulin")]

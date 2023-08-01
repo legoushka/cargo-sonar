@@ -145,6 +145,7 @@ impl std::convert::TryInto<sonar::Issues> for Clippy {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use crate::{
         clippy::Clippy,
@@ -154,7 +155,7 @@ mod tests {
     use test_log::test;
 
     #[test]
-    fn single_issue() -> Result<(), Box<dyn std::error::Error + 'static>> {
+    fn single_issue() {
         let json = r##"{
           "reason": "compiler-message",
           "package_id": "cargo-sonar 0.15.0 (path+file:///home/woshilapin/projects/woshilapin/cargo-sonar)",
@@ -329,11 +330,11 @@ mod tests {
           }
         }"##;
         let json = json.to_owned().replace('\n', "");
-        let mut clippy_json = tempfile::NamedTempFile::new()?;
-        write!(clippy_json, "{}", json)?;
+        let mut clippy_json = tempfile::NamedTempFile::new().unwrap();
+        write!(clippy_json, "{}", json).unwrap();
 
         let clippy = Clippy::new(clippy_json.path());
-        let issues: Issues = clippy.try_into()?;
+        let issues: Issues = clippy.try_into().unwrap();
         assert_eq!(issues.len(), 1);
         let mut issues_iter = issues.into_iter();
         let issue = issues_iter.next().unwrap();
@@ -347,6 +348,5 @@ mod tests {
         assert_eq!(issue.primary_location.text_range.end_line, 156);
         assert_eq!(issue.primary_location.text_range.start_column, 4);
         assert_eq!(issue.primary_location.text_range.end_column, 11);
-        Ok(())
     }
 }

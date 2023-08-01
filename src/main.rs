@@ -13,7 +13,7 @@
     clippy::get_unwrap,
     clippy::if_then_some_else_none,
     clippy::indexing_slicing,
-    clippy::integer_arithmetic,
+    clippy::arithmetic_side_effects,
     clippy::integer_division,
     clippy::let_underscore_must_use,
     clippy::lossy_float_literal,
@@ -136,7 +136,7 @@ fn main() -> Result<()> {
     ))]
     generate_issues(&options)?;
 
-    #[cfg(any(feature = "tarpaulin"))]
+    #[cfg(feature = "tarpaulin")]
     generate_coverage(&options)?;
 
     Ok(())
@@ -217,7 +217,7 @@ fn generate_issues(options: &cli::Command) -> Result<(), color_eyre::Report> {
     Ok(())
 }
 
-#[cfg(any(feature = "tarpaulin",))]
+#[cfg(feature = "tarpaulin")]
 fn generate_coverage(options: &cli::Command) -> Result<(), color_eyre::Report> {
     use eyre::Context as _;
     use serde::Serialize;

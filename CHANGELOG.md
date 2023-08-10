@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file. See [conven
 ## [0.20.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.19.0..0.20.0) - 2023-08-10
 #### Features
 - add codeclimate issue generator - ([0d761b4](https://gitlab.com/woshilapin/cargo-sonar/-/commit/0d761b479da5593aaca67c5411ef01828f852791)) - Jean SIMARD
+#### Miscellaneous Chores
+- **(version)** 0.20.0 - ([23784da](https://gitlab.com/woshilapin/cargo-sonar/-/commit/23784da50a9d80461334141fcb05c0b52a218f23)) - gitlab-ci
+
+- - -
+
+## [0.20.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.19.0..0.20.0) - 2023-08-10
+#### Features
+- add codeclimate issue generator - ([0d761b4](https://gitlab.com/woshilapin/cargo-sonar/-/commit/0d761b479da5593aaca67c5411ef01828f852791)) - Jean SIMARD
 
 - - -
 

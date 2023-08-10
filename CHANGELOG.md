@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [0.20.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.19.0..0.20.0) - 2023-08-10
+#### Features
+- add codeclimate issue generator - ([0d761b4](https://gitlab.com/woshilapin/cargo-sonar/-/commit/0d761b479da5593aaca67c5411ef01828f852791)) - Jean SIMARD
+
+- - -
+
 ## [0.19.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.18.0..0.19.0) - 2023-08-01
 #### Continuous Integration
 - add release for 'aarch64-unknown-linux-musl' - ([c0eb3db](https://gitlab.com/woshilapin/cargo-sonar/-/commit/c0eb3dbd5c735f7b7a2da4128a69b914ac8572b2)) - Jean SIMARD

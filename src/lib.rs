@@ -1,3 +1,8 @@
+#![cfg_attr(feature = "document-features", doc = "Feature flags")]
+#![cfg_attr(
+    feature = "document-features",
+    cfg_attr(doc, doc = ::document_features::document_features!())
+)]
 mod cargo;
 pub use crate::cargo::Lockfile;
 mod cli;

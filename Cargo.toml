@@ -17,10 +17,14 @@ categories = ["command-line-utilities", "development-tools"]
 pkg-url = "{ repo }/-/releases/{ version }/downloads/bin/{ target }/cargo-sonar"
 pkg-fmt = "bin"
 
+[package.metadata.docs.rs]
+all-features = true
+
 [dependencies]
 cargo_metadata = { version = "0.15", optional = true }
 clap = { version = "4", features = ["derive", "wrap_help"] }
 color-eyre = "0.6"
+document-features = { version = "0.2", optional = true }
 dyn-iter = { version = "1.0", optional = true }
 eyre = "0.6"
 md5 = "0.7"
@@ -34,13 +38,20 @@ tracing = { version = "0.1", features = ["log", "release_max_level_info"] }
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [features]
+## Support for converting the output of [`cargo-audit`](https://github.com/RustSec/cargo-audit)
 audit = ["dyn-iter", "rustsec"]
+## Support for converting the output of [`cargo-clippy`](https://github.com/rust-lang/rust-clippy)
 clippy = ["dyn-iter", "cargo_metadata"]
+## Support for converting into the [`codeclimate`](https://github.com/codeclimate/platform/blob/master/spec/analyzers/SPEC.md) format
 codeclimate = []
 default = ["audit", "clippy", "codeclimate", "deny", "outdated", "sonar", "udeps"]
+## Support for converting the output of [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny)
 deny = ["dyn-iter", "rustsec"]
+## Support for converting the output of [`cargo-outdated`](https://github.com/kbknapp/cargo-outdated)
 outdated = ["dyn-iter"]
+## Support for converting into the [`sonar`](https://docs.sonarsource.com/sonarqube/9.6/analyzing-source-code/importing-external-issues/generic-issue-import-format/) format
 sonar = []
+## Support for converting the output of [`cargo-udeps`](https://github.com/est31/cargo-udeps)
 udeps = ["dyn-iter"]
 
 [dev-dependencies]

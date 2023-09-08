@@ -57,3 +57,11 @@ udeps = ["dyn-iter"]
 [dev-dependencies]
 tempfile = "3"
 test-log = { version = "0.2", default-features = false, features = ["trace"] }
+
+[[bin]]
+name = "cargo-sonar"
+required-features = ["sonar"]
+
+[[bin]]
+name = "cargo-codeclimate"
+required-features = ["codeclimate"]

@@ -34,7 +34,7 @@ pub use sonar::Sonar;
 
 use eyre::Result;
 use md5::Digest;
-use std::path::PathBuf;
+use std::{marker::PhantomData, path::PathBuf};
 
 #[derive(Clone, Copy, Debug)]
 pub enum Severity {
@@ -112,85 +112,132 @@ pub trait Issue {
 }
 
 enum IssueType<'lock> {
+    #[cfg(feature = "audit")]
     Audit(audit::Issue<'lock>),
+    #[cfg(feature = "clippy")]
     Clippy(clippy::Issue),
+    #[cfg(feature = "deny")]
     Deny(deny::Issue<'lock>),
+    #[cfg(feature = "outdated")]
     Outdated(outdated::Issue<'lock>),
+    #[cfg(feature = "udeps")]
     Udeps(udeps::Issue<'lock>),
     #[cfg(test)]
     Test(test::Issue),
+    // When compiling only with the `clippy` feature,
+    // 'lock lifetime on IssueType is not used by any variant.
+    // Phantom variant is here for avoiding a compilation error in this case.
+    #[doc(hidden)]
+    #[allow(unused)]
+    Phantom(PhantomData<&'lock ()>),
 }
 
 impl crate::Issue for IssueType<'_> {
     fn analyzer_id(&self) -> String {
         match self {
+            #[cfg(feature = "audit")]
             IssueType::Audit(audit) => audit.analyzer_id(),
+            #[cfg(feature = "clippy")]
             IssueType::Clippy(clippy) => clippy.analyzer_id(),
+            #[cfg(feature = "deny")]
             IssueType::Deny(deny) => deny.analyzer_id(),
+            #[cfg(feature = "outdated")]
             IssueType::Outdated(outdated) => outdated.analyzer_id(),
+            #[cfg(feature = "udeps")]
             IssueType::Udeps(udeps) => udeps.analyzer_id(),
             #[cfg(test)]
             IssueType::Test(test) => test.analyzer_id(),
+            _ => unimplemented!(),
         }
     }
 
     fn issue_id(&self) -> String {
         match self {
+            #[cfg(feature = "audit")]
             IssueType::Audit(audit) => audit.issue_id(),
+            #[cfg(feature = "clippy")]
             IssueType::Clippy(clippy) => clippy.issue_id(),
+            #[cfg(feature = "deny")]
             IssueType::Deny(deny) => deny.issue_id(),
+            #[cfg(feature = "outdated")]
             IssueType::Outdated(outdated) => outdated.issue_id(),
+            #[cfg(feature = "udeps")]
             IssueType::Udeps(udeps) => udeps.issue_id(),
             #[cfg(test)]
             IssueType::Test(test) => test.issue_id(),
+            _ => unimplemented!(),
         }
     }
 
     fn fingerprint(&self) -> Digest {
         match self {
+            #[cfg(feature = "audit")]
             IssueType::Audit(audit) => audit.fingerprint(),
+            #[cfg(feature = "clippy")]
             IssueType::Clippy(clippy) => clippy.fingerprint(),
+            #[cfg(feature = "deny")]
             IssueType::Deny(deny) => deny.fingerprint(),
+            #[cfg(feature = "outdated")]
             IssueType::Outdated(outdated) => outdated.fingerprint(),
+            #[cfg(feature = "udeps")]
             IssueType::Udeps(udeps) => udeps.fingerprint(),
             #[cfg(test)]
             IssueType::Test(test) => test.fingerprint(),
+            _ => unimplemented!(),
         }
     }
 
     fn category(&self) -> Category {
         match self {
+            #[cfg(feature = "audit")]
             IssueType::Audit(audit) => audit.category(),
+            #[cfg(feature = "clippy")]
             IssueType::Clippy(clippy) => clippy.category(),
+            #[cfg(feature = "deny")]
             IssueType::Deny(deny) => deny.category(),
+            #[cfg(feature = "outdated")]
             IssueType::Outdated(outdated) => outdated.category(),
+            #[cfg(feature = "udeps")]
             IssueType::Udeps(udeps) => udeps.category(),
             #[cfg(test)]
             IssueType::Test(test) => test.category(),
+            _ => unimplemented!(),
         }
     }
 
     fn severity(&self) -> Severity {
         match self {
+            #[cfg(feature = "audit")]
             IssueType::Audit(audit) => audit.severity(),
+            #[cfg(feature = "clippy")]
             IssueType::Clippy(clippy) => clippy.severity(),
+            #[cfg(feature = "deny")]
             IssueType::Deny(deny) => deny.severity(),
+            #[cfg(feature = "outdated")]
             IssueType::Outdated(outdated) => outdated.severity(),
+            #[cfg(feature = "udeps")]
             IssueType::Udeps(udeps) => udeps.severity(),
             #[cfg(test)]
             IssueType::Test(test) => test.severity(),
+            _ => unimplemented!(),
         }
     }
 
     fn location(&self) -> Option<Location> {
         match self {
+            #[cfg(feature = "audit")]
             IssueType::Audit(audit) => audit.location(),
+            #[cfg(feature = "clippy")]
             IssueType::Clippy(clippy) => clippy.location(),
+            #[cfg(feature = "deny")]
             IssueType::Deny(deny) => deny.location(),
+            #[cfg(feature = "outdated")]
             IssueType::Outdated(outdated) => outdated.location(),
+            #[cfg(feature = "udeps")]
             IssueType::Udeps(udeps) => udeps.location(),
             #[cfg(test)]
             IssueType::Test(test) => test.location(),
+            _ => unimplemented!(),
         }
     }
 }
@@ -201,6 +248,20 @@ trait FromIssues<'lock> {
 }
 
 pub struct Converter {
+    // When feture 'clippy' is used alone, 'lockfile' is not used at all
+    // Make it 'allow(unused)' in this case
+    #[cfg_attr(
+        all(
+            feature = "clippy",
+            not(any(
+                feature = "audit",
+                feature = "deny",
+                feature = "outdated",
+                feature = "udeps"
+            ))
+        ),
+        allow(unused)
+    )]
     lockfile: Lockfile,
 }
 
@@ -260,6 +321,7 @@ impl Converter {
     ///
     /// # Errors
     /// If any input file is having a problem to read or parse, this operation will result in an error.
+    #[cfg(feature = "sonar")]
     pub fn sonarize(&self, options: &Command) -> Result<sonar::Issues> {
         self.report::<Sonar>(options)
     }
@@ -267,6 +329,7 @@ impl Converter {
     ///
     /// # Errors
     /// If any input file is having a problem to read or parse, this operation will result in an error.
+    #[cfg(feature = "codeclimate")]
     pub fn codeclimatize(&self, options: &Command) -> Result<codeclimate::Issues> {
         self.report::<CodeClimate>(options)
     }

@@ -219,15 +219,40 @@ impl Converter {
     where
         F: FromIssues<'c>,
     {
-        let audit =
-            audit::Audit::try_new(&options.audit_path, &self.lockfile)?.map(IssueType::Audit);
-        let clippy = clippy::Clippy::try_new(&options.clippy_path)?.map(IssueType::Clippy);
-        let deny = deny::Deny::try_new(&options.deny_path, &self.lockfile)?.map(IssueType::Deny);
-        let oudated = outdated::Outdated::try_new(&options.outdated_path, &self.lockfile)?
-            .map(IssueType::Outdated);
-        let udeps =
-            udeps::Udeps::try_new(&options.udeps_path, &self.lockfile)?.map(IssueType::Udeps);
-        let issues = audit.chain(clippy).chain(deny).chain(oudated).chain(udeps);
+        let mut issues: Box<dyn Iterator<Item = IssueType<'_>>> = Box::new(std::iter::empty());
+        #[cfg(feature = "audit")]
+        if options.issues.contains(&cli::Issue::Audit) {
+            issues = Box::new(issues.chain(
+                audit::Audit::try_new(&options.audit_path, &self.lockfile)?.map(IssueType::Audit),
+            ));
+        }
+        #[cfg(feature = "clippy")]
+        if options.issues.contains(&cli::Issue::Clippy) {
+            issues = Box::new(
+                issues.chain(clippy::Clippy::try_new(&options.clippy_path)?.map(IssueType::Clippy)),
+            );
+        }
+        #[cfg(feature = "deny")]
+        if options.issues.contains(&cli::Issue::Deny) {
+            issues = Box::new(issues.chain(
+                deny::Deny::try_new(&options.deny_path, &self.lockfile)?.map(IssueType::Deny),
+            ));
+        }
+        #[cfg(feature = "outdated")]
+        if options.issues.contains(&cli::Issue::Outdated) {
+            issues = Box::new(
+                issues.chain(
+                    outdated::Outdated::try_new(&options.outdated_path, &self.lockfile)?
+                        .map(IssueType::Outdated),
+                ),
+            );
+        }
+        #[cfg(feature = "udeps")]
+        if options.issues.contains(&cli::Issue::Udeps) {
+            issues = Box::new(issues.chain(
+                udeps::Udeps::try_new(&options.udeps_path, &self.lockfile)?.map(IssueType::Udeps),
+            ));
+        }
         Ok(F::from_issues(issues))
     }
 

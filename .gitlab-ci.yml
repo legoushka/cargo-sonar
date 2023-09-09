@@ -5,6 +5,8 @@ variables:
 include:
   - component: gitlab.com/woshilapin/cicd-components/cargo-audit@main
   - component: gitlab.com/woshilapin/cicd-components/cargo-auto-tag@main
+    inputs:
+      gitlab-token: $GITLAB_TOKEN
   - component: gitlab.com/woshilapin/cicd-components/cargo-clippy@main
   - component: gitlab.com/woshilapin/cicd-components/cargo-deny@main
   - component: gitlab.com/woshilapin/cicd-components/cargo-direct-minimal-versions@main

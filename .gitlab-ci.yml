@@ -6,6 +6,9 @@ include:
   - component: gitlab.com/woshilapin/cicd-components/cargo-audit@main
   - component: gitlab.com/woshilapin/cicd-components/cargo-auto-tag@main
     inputs:
+      commit-username: Jean SIMARD
+      commit-email: woshilapin@tuziwo.info
+      gitlab-login: woshilapin
       gitlab-token: $GITLAB_TOKEN
   - component: gitlab.com/woshilapin/cicd-components/cargo-clippy@main
   - component: gitlab.com/woshilapin/cicd-components/cargo-deny@main

@@ -1,4 +1,5 @@
 build:
+  image: rust:latest
   stage: deploy
   rules:
     - if: $CI_COMMIT_TAG

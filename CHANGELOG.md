@@ -2,6 +2,22 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [0.20.1](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.20.0..0.20.1) - 2023-09-09
+#### Bug Fixes
+- make all combinations of features work - ([f7f06d2](https://gitlab.com/woshilapin/cargo-sonar/-/commit/f7f06d293b269ad36bc38cc0ec95cc0c0288d94a)) - Jean SIMARD
+- '--issues' is working as expected - ([32091e8](https://gitlab.com/woshilapin/cargo-sonar/-/commit/32091e841a4d8bf012d5702fc31e9ceec29ca289)) - Jean SIMARD
+#### Continuous Integration
+- add login and username for auto-commit - ([d75d214](https://gitlab.com/woshilapin/cargo-sonar/-/commit/d75d2144701523d23c593a17ed94600c82274afd)) - Jean SIMARD
+- add a gitlab token for pushing back to git repository - ([aaec57e](https://gitlab.com/woshilapin/cargo-sonar/-/commit/aaec57e45226c5ecaa94770514bfa4d6e8aff330)) - Jean SIMARD
+- define a base image for 'build' - ([d40e7a6](https://gitlab.com/woshilapin/cargo-sonar/-/commit/d40e7a675a41381a70a24728aabc4be398a89a0a)) - Jean SIMARD
+- pin minimal versions - ([cbe2551](https://gitlab.com/woshilapin/cargo-sonar/-/commit/cbe2551e5231165b072d09da5d28b6c2ecce1031)) - Jean SIMARD
+- use gitlab CI/CD components - ([5174c9b](https://gitlab.com/woshilapin/cargo-sonar/-/commit/5174c9b1e175b39ff9fb2b69fae86cc3a04d7588)) - Jean SIMARD
+- update to 'cargo-udeps:0.1.42' - ([18dd5b9](https://gitlab.com/woshilapin/cargo-sonar/-/commit/18dd5b9ac6b815b95ba16059a93a8faa3942e668)) - Jean SIMARD
+#### Documentation
+- add automatic feature's documentation - ([3906bd3](https://gitlab.com/woshilapin/cargo-sonar/-/commit/3906bd3ec400275cf3cb12759e7a51f6293feb40)) - Jean SIMARD
+
+- - -
+
 ## [0.20.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.19.0..0.20.0) - 2023-08-10
 #### Features
 - add codeclimate issue generator - ([0d761b4](https://gitlab.com/woshilapin/cargo-sonar/-/commit/0d761b479da5593aaca67c5411ef01828f852791)) - Jean SIMARD

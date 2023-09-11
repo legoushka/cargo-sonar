@@ -117,7 +117,7 @@ mod tests {
 
     #[test]
     fn single_issue() {
-        let json = r##"{
+        let json = r#"{
           "crate_name": "cargo-sonar",
           "dependencies": [
             {
@@ -129,7 +129,7 @@ mod tests {
               "platform": null
             }
           ]
-        }"##;
+        }"#;
         let json = json.to_owned().replace('\n', "");
         let mut outdated_json = tempfile::NamedTempFile::new().unwrap();
         write!(outdated_json, "{}", json).unwrap();

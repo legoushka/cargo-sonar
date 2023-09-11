@@ -171,7 +171,7 @@ mod tests {
 
     #[test]
     fn single_issue() {
-        let json = r##"{
+        let json = r#"{
           "fields": {
             "code": "B004",
             "graphs": [
@@ -231,7 +231,7 @@ mod tests {
             "severity": "warning"
           },
           "type": "diagnostic"
-        }"##;
+        }"#;
         let json = json.to_owned().replace('\n', "");
         let mut deny_json = tempfile::NamedTempFile::new().unwrap();
         write!(deny_json, "{}", json).unwrap();

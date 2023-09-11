@@ -89,7 +89,7 @@ mod tests {
 
     #[test]
     fn single_issue() {
-        let json = r#####"{
+        let json = r####"{
           "database": {
             "advisory-count": 462,
             "last-commit": "1736a7bd7cf0d00161721ca6abb2799b05c96fc6",
@@ -264,7 +264,7 @@ mod tests {
               }
             ]
           }
-        }"#####;
+        }"####;
         let json = json.to_owned().replace('\n', "");
         let mut audit_json = tempfile::NamedTempFile::new().unwrap();
         write!(audit_json, "{}", json).unwrap();

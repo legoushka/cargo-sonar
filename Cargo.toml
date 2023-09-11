@@ -1,6 +1,6 @@
 [package]
 name = "cargo-sonar"
-version = "0.20.1"
+version = "0.20.2"
 authors = ["woshilapin <woshilapin@tuziwo.info>"]
 edition = "2021"
 rust-version = "1.56"

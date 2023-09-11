@@ -2,6 +2,16 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [0.20.2](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.20.1..0.20.2) - 2023-09-11
+#### Bug Fixes
+- parsing correctly 'cargo-outdated' output for workspaces - ([1640712](https://gitlab.com/woshilapin/cargo-sonar/-/commit/1640712a8a7a213b645c1a813cd324f450a52a4c)) - Jean SIMARD
+#### Miscellaneous Chores
+- remove unused file (artefact from the refactoring) - ([0b4d47b](https://gitlab.com/woshilapin/cargo-sonar/-/commit/0b4d47bc625665c0a3c3cf99732a36620fccfbe2)) - Jean SIMARD
+#### Style
+- fix some clippy warnings - ([6ba99a7](https://gitlab.com/woshilapin/cargo-sonar/-/commit/6ba99a72d3b649d2504b3b2a2839145d6b966742)) - Jean SIMARD
+
+- - -
+
 ## [0.20.1](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.20.0..0.20.1) - 2023-09-09
 #### Bug Fixes
 - make all combinations of features work - ([f7f06d2](https://gitlab.com/woshilapin/cargo-sonar/-/commit/f7f06d293b269ad36bc38cc0ec95cc0c0288d94a)) - Jean SIMARD

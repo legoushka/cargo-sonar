@@ -18,4 +18,3 @@ cargo-sonar:
       codequality: codeclimate.json
     paths:
       - sonar-issues.json
-      - sonar-coverage.xml

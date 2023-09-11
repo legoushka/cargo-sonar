@@ -21,6 +21,7 @@ pub struct Lockfile {
 }
 
 impl Lockfile {
+    #[must_use]
     pub fn dependency_range(&self, name: &str) -> TextRange {
         self.dependencies.get(name).map_or_else(
             || {

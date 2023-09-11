@@ -1,7 +1,11 @@
 use crate::{cargo::Lockfile, Category, Location, Severity};
 use dyn_iter::IntoDynIterator as _;
 use eyre::{Context as _, Result};
-use std::{fs::File, path::Path};
+use std::{
+    fs::File,
+    io::{BufRead as _, BufReader},
+    path::Path,
+};
 
 const OUTDATED_ENGINE: &str = "outdated";
 
@@ -49,17 +53,18 @@ impl<'lock> Outdated<'lock> {
                 json.as_ref()
             )
         })?;
-        let crate_metadata =
-            serde_json::from_reader::<_, CrateMetadata>(file).with_context(|| {
-                format!(
-                    "failed to be parsed as a '{}'",
-                    std::any::type_name::<CrateMetadata>()
-                )
-            })?;
-        let issues = crate_metadata
-            .dependencies
-            .into_iter()
-            .map(move |dependency| (lockfile, crate_metadata.crate_name.clone(), dependency))
+        let reader = BufReader::new(file);
+        let issues = reader
+            .lines()
+            .flatten()
+            .flat_map(|line| serde_json::from_str::<CrateMetadata>(&line))
+            .flat_map(|crate_metadata| {
+                crate_metadata
+                    .dependencies
+                    .into_iter()
+                    .map(move |dependency| (crate_metadata.crate_name.clone(), dependency))
+            })
+            .map(move |(crate_name, dependency)| (lockfile, crate_name, dependency))
             .into_dyn_iter();
         let outdated = Self { issues };
         Ok(outdated)
@@ -129,8 +134,25 @@ mod tests {
               "platform": null
             }
           ]
+        }
+        <NEW_LINE>
+        {
+          "crate_name": "cargo-codeclimate",
+          "dependencies": [
+            {
+              "name": "clap",
+              "project": "4.3.8",
+              "compat": "4.3.16",
+              "latest": "4.3.16",
+              "kind": "Normal",
+              "platform": null
+            }
+          ]
         }"#;
-        let json = json.to_owned().replace('\n', "");
+        let json = json
+            .to_owned()
+            .replace('\n', "")
+            .replace("<NEW_LINE>", "\n");
         let mut outdated_json = tempfile::NamedTempFile::new().unwrap();
         write!(outdated_json, "{}", json).unwrap();
 
@@ -186,6 +208,22 @@ mod tests {
         assert_eq!(
             location.message,
             "'clap' in crate 'cargo-sonar' is outdated and can be updated up to '4.3.16'"
+        );
+        assert_eq!(location.range.start.line, 175);
+        assert_eq!(location.range.end.line, 184);
+        assert_eq!(location.range.start.column, 1);
+        assert_eq!(location.range.end.column, 2);
+
+        let issue = outdated.next().unwrap();
+        assert_eq!(issue.analyzer_id(), "outdated");
+        assert_eq!(issue.issue_uid(), "outdated::clap");
+        assert!(matches!(issue.severity(), Severity::Minor));
+        assert!(matches!(issue.category(), Category::Security));
+        let location = issue.location().unwrap();
+        assert_eq!(location.path, PathBuf::from("Cargo.lock"));
+        assert_eq!(
+            location.message,
+            "'clap' in crate 'cargo-codeclimate' is outdated and can be updated up to '4.3.16'"
         );
         assert_eq!(location.range.start.line, 175);
         assert_eq!(location.range.end.line, 184);

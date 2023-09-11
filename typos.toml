@@ -1,0 +1,4 @@
+[type.md]
+extend-ignore-re = [
+  "\\[[[:xdigit:]]{7}\\]\\(https://gitlab.com/woshilapin/cargo-sonar/-/commit/[[:xdigit:]]{40}\\)",
+]

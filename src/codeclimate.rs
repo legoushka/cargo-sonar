@@ -1,6 +1,6 @@
 use crate::Issue as _;
 
-#[derive(Debug, serde::Serialize)]
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 #[allow(dead_code)]
 pub enum Severity {
@@ -23,7 +23,7 @@ impl From<crate::Severity> for Severity {
     }
 }
 
-#[derive(Debug, serde::Serialize)]
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 #[allow(dead_code)]
 pub enum Category {
@@ -51,21 +51,21 @@ impl From<crate::Category> for Category {
     }
 }
 
-#[derive(Debug, serde::Serialize)]
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub struct LineColumn {
     pub line: usize,
     pub column: usize,
 }
 
-#[derive(Debug, serde::Serialize)]
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Position {
     Lines { begin: usize, end: usize },
     Positions { begin: LineColumn, end: LineColumn },
 }
 
-#[derive(Debug, serde::Serialize)]
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Location {
     pub path: String,
@@ -91,7 +91,7 @@ impl From<crate::Location> for Location {
     }
 }
 
-#[derive(Debug, serde::Serialize)]
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub struct Issue {
     pub description: String,
@@ -101,7 +101,7 @@ pub struct Issue {
     pub location: Location,
 }
 
-#[derive(Debug, Default, serde::Serialize)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct Issues(Vec<Issue>);
 
 impl Issues {

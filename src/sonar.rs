@@ -1,6 +1,6 @@
 use crate::Issue as _;
 
-#[derive(Debug, serde::Serialize)]
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 #[allow(dead_code)]
 pub enum Severity {
@@ -23,7 +23,7 @@ impl From<crate::Severity> for Severity {
     }
 }
 
-#[derive(Debug, serde::Serialize)]
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 // ALLOW: Unused fields are part of the serialized schema for 'sonar-scanner'
 #[allow(dead_code)]
@@ -46,7 +46,7 @@ impl From<crate::Category> for Type {
     }
 }
 
-#[derive(Debug, Clone, serde::Serialize)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TextRange {
     pub start_line: usize,
@@ -66,7 +66,7 @@ impl From<crate::TextRange> for TextRange {
     }
 }
 
-#[derive(Debug, serde::Serialize)]
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Location {
     pub message: String,
@@ -84,7 +84,7 @@ impl From<crate::Location> for Location {
     }
 }
 
-#[derive(Debug, serde::Serialize)]
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Issue {
     pub engine_id: String,
@@ -95,7 +95,7 @@ pub struct Issue {
     pub secondary_locations: Vec<Location>,
 }
 
-#[derive(Debug, Default, serde::Serialize)]
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct Issues {
     issues: Vec<Issue>,
 }

@@ -282,25 +282,25 @@ impl Converter {
     {
         let mut issues: Box<dyn Iterator<Item = IssueType<'_>>> = Box::new(std::iter::empty());
         #[cfg(feature = "audit")]
-        if options.issues.contains(&cli::Issue::Audit) {
+        if options.audit {
             issues = Box::new(issues.chain(
                 audit::Audit::try_new(&options.audit_path, &self.lockfile)?.map(IssueType::Audit),
             ));
         }
         #[cfg(feature = "clippy")]
-        if options.issues.contains(&cli::Issue::Clippy) {
+        if options.clippy {
             issues = Box::new(
                 issues.chain(clippy::Clippy::try_new(&options.clippy_path)?.map(IssueType::Clippy)),
             );
         }
         #[cfg(feature = "deny")]
-        if options.issues.contains(&cli::Issue::Deny) {
+        if options.deny {
             issues = Box::new(issues.chain(
                 deny::Deny::try_new(&options.deny_path, &self.lockfile)?.map(IssueType::Deny),
             ));
         }
         #[cfg(feature = "outdated")]
-        if options.issues.contains(&cli::Issue::Outdated) {
+        if options.outdated {
             issues = Box::new(
                 issues.chain(
                     outdated::Outdated::try_new(&options.outdated_path, &self.lockfile)?
@@ -309,7 +309,7 @@ impl Converter {
             );
         }
         #[cfg(feature = "udeps")]
-        if options.issues.contains(&cli::Issue::Udeps) {
+        if options.udeps {
             issues = Box::new(issues.chain(
                 udeps::Udeps::try_new(&options.udeps_path, &self.lockfile)?.map(IssueType::Udeps),
             ));

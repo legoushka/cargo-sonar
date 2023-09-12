@@ -91,8 +91,8 @@ fn main() -> Result<()> {
     let options = &options;
     let converter = cargo_sonar::Converter::try_new()?;
     let sonar = converter.sonarize(options)?;
-    let file = std::fs::File::create(&options.issues_path)
-        .with_context(|| format!("failed to create '{:?}' file", &options.issues_path))?;
+    let file = std::fs::File::create(&options.sonar_path)
+        .with_context(|| format!("failed to create '{:?}' file", &options.sonar_path))?;
     tracing::info!("{} sonar issues created", sonar.len());
     #[cfg(not(debug_assertions))]
     let writer = serde_json::to_writer;
@@ -100,7 +100,7 @@ fn main() -> Result<()> {
     let writer = serde_json::to_writer_pretty;
     writer(file, &sonar).context(format!(
         "failed to write sonar issues to '{:?}' file",
-        &options.issues_path,
+        &options.sonar_path,
     ))?;
 
     Ok(())

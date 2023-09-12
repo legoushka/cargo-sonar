@@ -1,10 +1,5 @@
 /target
 .scannerwork/
 
-audit.json
-clippy.json
 codeclimate.json
-deny.json
-outdated.json
 sonar-issues.json
-udeps.json

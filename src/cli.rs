@@ -26,14 +26,6 @@ pub enum Issue {
     Udeps,
 }
 
-#[derive(Debug, Clone, Copy, clap::ValueEnum, strum::EnumString)]
-pub enum IssuesFormat {
-    #[strum(serialize = "sonar")]
-    Sonar,
-    #[strum(serialize = "codeclimate")]
-    CodeClimate,
-}
-
 #[derive(Debug, clap::Parser)]
 #[command(version, author)]
 pub struct Command {
@@ -63,8 +55,6 @@ pub struct Command {
     pub udeps_path: PathBuf,
     #[arg(long, default_value = "sonar-issues.json")]
     pub issues_path: PathBuf,
-    #[arg(long, default_value = "sonar")]
-    pub issues_format: IssuesFormat,
     #[arg(long, default_value = "codeclimate.json")]
     pub codeclimate_path: PathBuf,
 }

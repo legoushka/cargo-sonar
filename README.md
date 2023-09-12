@@ -1,8 +1,19 @@
-# cargo-sonar
+# `cargo-sonar` and `cargo-codeclimate`
 
 `cargo-sonar` help you to use the tools of the Rust community and report the
-information to Sonarcloud (or Sonarqube). You can even set it up in a Continuous
-Integration so this report is automatically forwarded to Sonar.
+information to Sonarcloud (or Sonarqube).
+
+`cargo-codeclimate` help you in the same way providing a CodeClimate output
+format. Note that Gitlab does also understand CodeClimate format.
+
+You can even set it up in a Continuous Integration so this report is
+automatically forwarded to Sonar, CodeClimate or Gitlab.
+
+Note that this project was first created for `cargo-sonar`. Therefore, most of
+the things are documented around `cargo-sonar`, but `cargo-codeclimate` as the
+exact same CLI API (only the output format is different). Note also that `cargo-
+codeclimate` is still part of `cargo-sonar` crate and docker images. So if you
+installed `cargo-sonar`, you did also installed `cargo-codeclimate`.
 
 # Table of contents
 - [Installation](#installation)
@@ -47,6 +58,9 @@ ${CONTAINER_ENGINE} run docker.io/woshilapin/cargo-sonar --help
 ```
 
 By default, the working directory in the container is `/tmp`.
+
+Note that if you want to use `cargo-codeclimate`, you will need to change the
+entrypoint with `--entrypoint '/cargo-codeclimate`.
 
 ## From crates.io
 
@@ -96,9 +110,9 @@ Then convert this report.
 cargo sonar --clippy --clippy-path my-clippy-report.json
 ```
 
-This creates a file `sonar.json`. You can now configure `sonar-scanner` with
-`sonar.externalIssuesReportPaths=sonar.json` in your `sonar-project.properties`
-file.
+This creates a file `sonar-issues.json`. You can now configure `sonar-scanner`
+with `sonar.externalIssuesReportPaths=sonar-issues.json` in your `sonar-
+project.properties` file.
 
 # Supported tools
 ## `cargo-clippy`
@@ -124,7 +138,7 @@ Note that only `advisories` and `licenses` are supported at the moment.
 ## `cargo-outdated`
 
 ```
-cargo outdated --depth 1 --format json > outdated.json
+cargo outdated --workspace --depth 1 --format json > outdated.json
 ```
 
 `--depth 1` is useful here since the conversion will not work on any dependency
@@ -139,15 +153,11 @@ cargo +nightly udeps --quiet --workspace --all-features --all-targets --output j
 # Examples
 
 The best example out there at the moment is the project `cargo-sonar` itself. In
-the CI, you can see the generation of the
-[`clippy` report](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/clippy.yml)
-and the
-[`audit` report](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/audit.yml).
-Then, `cargo sonar` is
-[executed](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/sonar.yml)
-followed by
-[`sonar-scanner`](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/sonar.yml)
-with the
+the CI, take a look at 
+[`.gitlab-ci.yml`](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab-ci.yml)
+and especially the use of `cargo sonar` in
+[executed](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/.gitlab/cargo-sonar.yml)
+followed by the use of `sonar-scanner` configured with
 [`sonar-project.properties` configuration file](https://gitlab.com/woshilapin/cargo-sonar/-/blob/main/sonar-project.properties).
 The final result can be seen on
 [sonarcloud.io](https://sonarcloud.io/project/overview?id=woshilapin_cargo-sonar).

@@ -35,6 +35,7 @@ impl Lockfile {
     }
 }
 
+#[derive(Debug)]
 enum StateParser {
     // on '[[package]]'
     Package {
@@ -66,7 +67,12 @@ impl TryFrom<&Path> for Lockfile {
         let file = File::open(&lockfile_path)?;
         let reader = BufReader::new(file);
         let mut state = StateParser::End;
-        for (line_num, line) in reader.lines().enumerate() {
+        for (line_num, line) in reader
+            .lines()
+            // Add an empty line at the end of the file so the last package can be parsed with a tailing empty line too
+            .chain(std::iter::once(Ok(String::new())))
+            .enumerate()
+        {
             let line_num = line_num.saturating_add(1);
             let line = line?;
             let create_range = |line: &str| {
@@ -144,5 +150,37 @@ impl TryFrom<&Path> for Lockfile {
             dependencies,
         };
         Ok(lockfile)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::Lockfile;
+    use std::io::Write as _;
+    use test_log::test;
+
+    #[test]
+    fn cargo_lock_parsing() {
+        let lock = r#"
+version = 3
+
+[[package]]
+name = "addr2line"
+version = "0.20.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f4fa78e18c64fce05e902adecd7a5eed15a5e0a3439f7b0e169f0252214865e3"
+dependencies = [
+"gimli",
+]
+        "#;
+        let mut cargo_lock = tempfile::NamedTempFile::new().unwrap();
+        write!(cargo_lock, "{}", lock).unwrap();
+
+        let lockfile = Lockfile::try_from(cargo_lock.path()).unwrap();
+        let text_range = lockfile.dependency_range("addr2line");
+        assert_eq!(text_range.start.line, 4);
+        assert_eq!(text_range.start.column, 0);
+        assert_eq!(text_range.end.line, 13);
+        assert_eq!(text_range.end.column, 0);
     }
 }

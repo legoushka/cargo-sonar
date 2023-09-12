@@ -6,6 +6,5 @@ clippy.json
 codeclimate.json
 deny.json
 outdated.json
-sonar-coverage.xml
 sonar-issues.json
 udeps.json

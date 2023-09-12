@@ -63,8 +63,6 @@ pub struct Command {
     pub udeps_path: PathBuf,
     #[arg(long, default_value = "sonar-issues.json")]
     pub issues_path: PathBuf,
-    #[arg(long, default_value = "sonar-coverage.xml")]
-    pub coverage_path: PathBuf,
     #[arg(long, default_value = "sonar")]
     pub issues_format: IssuesFormat,
     #[arg(long, default_value = "codeclimate.json")]

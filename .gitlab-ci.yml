@@ -15,6 +15,9 @@ include:
   - component: gitlab.com/woshilapin/cicd-components/cargo-direct-minimal-versions@main
   - component: gitlab.com/woshilapin/cicd-components/cargo-doc@main
   - component: gitlab.com/woshilapin/cicd-components/cargo-fmt@main
+  - component: gitlab.com/woshilapin/cicd-components/cargo-hack@main
+    inputs:
+      cargo-hack-arguments: --feature-powerset --no-dev-deps --at-least-one-of audit,clippy,deny,outdated,udeps --at-least-one-of sonar,codeclimate
   - component: gitlab.com/woshilapin/cicd-components/cargo-llvm-cov@main
     inputs:
       codecov-enable: "true"

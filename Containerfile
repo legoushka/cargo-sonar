@@ -18,5 +18,6 @@ RUN cargo build --release --target x86_64-unknown-linux-musl --bin cargo-sonar
 
 FROM scratch
 COPY --from=builder /src/target/x86_64-unknown-linux-musl/release/cargo-sonar /cargo-sonar
+COPY --from=builder /src/target/x86_64-unknown-linux-musl/release/cargo-codeclimate /cargo-codeclimate
 WORKDIR /tmp
 ENTRYPOINT ["/cargo-sonar"]

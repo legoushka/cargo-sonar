@@ -1,4 +1,5 @@
 use crate::{Position, TextRange};
+use eyre::Context as _;
 use std::{
     collections::BTreeMap,
     fs::File,
@@ -63,9 +64,12 @@ impl TryFrom<&Path> for Lockfile {
     type Error = eyre::Error;
 
     fn try_from(lockfile_path: &Path) -> Result<Self, Self::Error> {
-        let lockfile_path = lockfile_path.canonicalize()?;
+        let lockfile_path = lockfile_path
+            .canonicalize()
+            .with_context(|| format!("failed to canonicalize '{lockfile_path:?}"))?;
         let mut dependencies = BTreeMap::new();
-        let file = File::open(&lockfile_path)?;
+        let file = File::open(&lockfile_path)
+            .with_context(|| format!("failed to open '{lockfile_path:?}"))?;
         let reader = BufReader::new(file);
         let mut state = StateParser::End;
         for (line_num, line) in reader

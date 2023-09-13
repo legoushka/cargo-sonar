@@ -2,6 +2,26 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.0.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.20.2..1.0.0) - 2023-09-13
+#### Build system
+- add 'cargo-codeclimate' in the Container image - ([2749550](https://gitlab.com/woshilapin/cargo-sonar/-/commit/2749550ca27f0e4b05168c0a4f789ca490ca2ab6)) - Jean SIMARD
+#### Continuous Integration
+- add 'cargo-hack' check - ([42e95ec](https://gitlab.com/woshilapin/cargo-sonar/-/commit/42e95ec8c7f2aa9d95e63f65eec97a6f3c8e7c51)) - Jean SIMARD
+#### Documentation
+- update README with 'cargo-codeclimate' - ([207e3e8](https://gitlab.com/woshilapin/cargo-sonar/-/commit/207e3e82f7c40284c0bd9ef9de972adcd9db866d)) - Jean SIMARD
+#### Features
+- bump all dependencies - ([7881b0d](https://gitlab.com/woshilapin/cargo-sonar/-/commit/7881b0d0476149de1ee3f2ca2bdde2a2ddf70daf)) - Jean SIMARD
+- new external CLI API - ([c9c2178](https://gitlab.com/woshilapin/cargo-sonar/-/commit/c9c2178543dfe0c0ae26e0b3911acb6dea858a26)) - Jean SIMARD
+- improve error message when lockfile not found - ([6b3313b](https://gitlab.com/woshilapin/cargo-sonar/-/commit/6b3313b50c16a7815cffef61506649faf2a59460)) - Jean SIMARD
+- make all output's structs 'impl Deserialize' - ([2e15315](https://gitlab.com/woshilapin/cargo-sonar/-/commit/2e15315ee380790caacd219c71b602c429a48c62)) - Jean SIMARD
+- remove unused enum and API option - ([f6ae385](https://gitlab.com/woshilapin/cargo-sonar/-/commit/f6ae3857d01a353e763ffac01bf6915fb0909958)) - Jean SIMARD
+- remove coverage support - ([2d1437e](https://gitlab.com/woshilapin/cargo-sonar/-/commit/2d1437ea47bcb4c125cd5ab47548a6875cc0181a)) - Jean SIMARD
+- add 'must_use' on 'dependency_range' - ([c79513d](https://gitlab.com/woshilapin/cargo-sonar/-/commit/c79513d43e2e2442158dfae2cf535a8687946b6a)) - Jean SIMARD
+#### Tests
+- add test for the 'lockfile' parsing - ([49e1eac](https://gitlab.com/woshilapin/cargo-sonar/-/commit/49e1eac139e6118b630f73581c4ede75f6b862f3)) - Jean SIMARD
+
+- - -
+
 ## [0.20.2](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.20.1..0.20.2) - 2023-09-11
 #### Bug Fixes
 - parsing correctly 'cargo-outdated' output for workspaces - ([1640712](https://gitlab.com/woshilapin/cargo-sonar/-/commit/1640712a8a7a213b645c1a813cd324f450a52a4c)) - Jean SIMARD

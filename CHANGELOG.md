@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.1.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/1.0.0..1.1.0) - 2023-11-04
+#### Features
+- support the new Sonar issue format - ([cdac849](https://gitlab.com/woshilapin/cargo-sonar/-/commit/cdac8492f8bf48ee4facd76b888238e75b77eab2)) - Jean SIMARD
+
+- - -
+
 ## [1.0.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/0.20.2..1.0.0) - 2023-09-13
 #### Build system
 - add 'cargo-codeclimate' in the Container image - ([2749550](https://gitlab.com/woshilapin/cargo-sonar/-/commit/2749550ca27f0e4b05168c0a4f789ca490ca2ab6)) - Jean SIMARD

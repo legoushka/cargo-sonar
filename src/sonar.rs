@@ -1,47 +1,21 @@
 use crate::Issue as _;
+use std::collections::HashMap;
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 #[allow(dead_code)]
 pub enum Severity {
-    Blocker,
-    Critical,
-    Major,
-    Minor,
-    Info,
+    High,
+    Medium,
+    Low,
 }
 
 impl From<crate::Severity> for Severity {
     fn from(severity: crate::Severity) -> Self {
         match severity {
-            crate::Severity::Blocker => Self::Blocker,
-            crate::Severity::Critical => Self::Critical,
-            crate::Severity::Major => Self::Major,
-            crate::Severity::Minor => Self::Minor,
-            crate::Severity::Info => Self::Info,
-        }
-    }
-}
-
-#[derive(Debug, serde::Serialize, serde::Deserialize)]
-#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-// ALLOW: Unused fields are part of the serialized schema for 'sonar-scanner'
-#[allow(dead_code)]
-pub enum Type {
-    Bug,
-    Vulnerability,
-    CodeSmell,
-}
-
-impl From<crate::Category> for Type {
-    fn from(category: crate::Category) -> Self {
-        match category {
-            crate::Category::Bug => Self::Bug,
-            crate::Category::Complexity
-            | crate::Category::Duplication
-            | crate::Category::Performance
-            | crate::Category::Style => Self::CodeSmell,
-            crate::Category::Security => Self::Vulnerability,
+            crate::Severity::Blocker | crate::Severity::Critical => Self::High,
+            crate::Severity::Major => Self::Medium,
+            crate::Severity::Minor | crate::Severity::Info => Self::Low,
         }
     }
 }
@@ -84,19 +58,84 @@ impl From<crate::Location> for Location {
     }
 }
 
+// See https://docs.sonarcloud.io/improving/clean-code/
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+// ALLOW: Unused fields are part of the serialized schema for 'sonar-scanner'
+#[allow(dead_code)]
+pub enum CleanCodeAttribute {
+    // Consistent
+    Formatted,
+    Conventional,
+    Identifiable,
+    // Intentional
+    Clear,
+    Logical,
+    Complete,
+    Efficient,
+    // Adaptable
+    Focused,
+    Distinct,
+    Modular,
+    Tested,
+    // Responsible
+    Lawful,
+    Trustworthy,
+    Respectful,
+}
+
+// See https://docs.sonarcloud.io/improving/clean-code/
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+// ALLOW: Unused fields are part of the serialized schema for 'sonar-scanner'
+#[allow(dead_code)]
+pub enum SoftwareQuality {
+    Maintainability,
+    Reliability,
+    Security,
+}
+
+impl From<crate::Category> for SoftwareQuality {
+    fn from(category: crate::Category) -> Self {
+        match category {
+            crate::Category::Bug | crate::Category::Performance => SoftwareQuality::Reliability,
+            crate::Category::Complexity | crate::Category::Duplication | crate::Category::Style => {
+                SoftwareQuality::Maintainability
+            }
+            crate::Category::Security => SoftwareQuality::Security,
+        }
+    }
+}
+
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Impact {
+    pub software_quality: SoftwareQuality,
+    pub severity: Severity,
+}
+
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Rule {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    pub engine_id: String,
+    pub clean_code_attribute: CleanCodeAttribute,
+    pub impacts: Vec<Impact>,
+}
+
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Issue {
-    pub engine_id: String,
     pub rule_id: String,
-    pub severity: Severity,
-    pub r#type: Type,
     pub primary_location: Location,
     pub secondary_locations: Vec<Location>,
 }
 
 #[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct Issues {
+    rules: Vec<Rule>,
     issues: Vec<Issue>,
 }
 
@@ -109,14 +148,6 @@ impl Issues {
     }
 }
 
-impl FromIterator<Issue> for Issues {
-    fn from_iter<T: IntoIterator<Item = Issue>>(issues: T) -> Self {
-        Self {
-            issues: issues.into_iter().collect(),
-        }
-    }
-}
-
 #[derive(Debug)]
 pub struct Sonar;
 
@@ -124,40 +155,75 @@ impl<'c> crate::FromIssues<'c> for Sonar {
     type Report = Issues;
 
     fn from_issues(issues: impl IntoIterator<Item = crate::IssueType<'c>>) -> Self::Report {
-        issues
-            .into_iter()
-            .filter_map(|issue| {
-                issue.location().map(|location| Issue {
+        let (rules, issues) = issues.into_iter().fold(
+            (HashMap::new(), Vec::new()),
+            |(mut rules, mut issues), issue| {
+                let Some(location) = issue.location() else {
+                    return (rules, issues);
+                };
+                rules.entry(issue.issue_uid()).or_insert_with(|| Rule {
+                    id: issue.issue_uid(),
+                    name: issue.issue_id(),
+                    description: location.message.clone(),
                     engine_id: issue.analyzer_id(),
+                    clean_code_attribute: CleanCodeAttribute::Clear,
+                    impacts: vec![Impact {
+                        software_quality: SoftwareQuality::from(issue.category()),
+                        severity: Severity::from(issue.severity()),
+                    }],
+                });
+                issues.push(Issue {
                     rule_id: issue.issue_uid(),
-                    severity: Severity::from(issue.severity()),
-                    r#type: Type::from(issue.category()),
                     primary_location: Location::from(location),
                     secondary_locations: issue
                         .other_locations()
                         .into_iter()
                         .map(Location::from)
                         .collect(),
-                })
-            })
-            .collect()
+                });
+                (rules, issues)
+            },
+        );
+        Self::Report {
+            rules: rules.into_values().collect(),
+            issues,
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{Severity, Sonar, Type};
-    use crate::{test::Issue, FromIssues as _, IssueType};
+    use super::{Severity, Sonar};
+    use crate::{
+        sonar::{CleanCodeAttribute, SoftwareQuality},
+        test::Issue,
+        FromIssues as _, IssueType,
+    };
     use test_log::test;
 
     #[test]
     fn simple_issue() {
         let issues = Sonar::from_issues(vec![IssueType::Test(Issue)]);
+        assert_eq!(issues.rules.len(), 1);
+        let rule = &issues.rules[0];
+        assert_eq!(rule.id, "fake::fake_issue");
+        assert_eq!(rule.engine_id, "fake");
+        assert_eq!(rule.name, "fake_issue");
+        assert_eq!(rule.description, "this issue is bad!");
+        assert!(matches!(
+            rule.clean_code_attribute,
+            CleanCodeAttribute::Clear
+        ));
+        assert_eq!(rule.impacts.len(), 1);
+        let impact = &rule.impacts[0];
+        assert!(matches!(
+            impact.software_quality,
+            SoftwareQuality::Maintainability
+        ));
+        assert!(matches!(impact.severity, Severity::Low));
+        assert_eq!(issues.issues.len(), 1);
         let issue = &issues.issues[0];
-        assert_eq!(issue.engine_id, "fake");
         assert_eq!(issue.rule_id, "fake::fake_issue");
-        assert!(matches!(issue.severity, Severity::Info));
-        assert!(matches!(issue.r#type, Type::CodeSmell));
         assert_eq!(issue.primary_location.message, "this issue is bad!");
         assert_eq!(issue.primary_location.file_path, "Cargo.lock");
         assert_eq!(issue.primary_location.text_range.start_line, 1);

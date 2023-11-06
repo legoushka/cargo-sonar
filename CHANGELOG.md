@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.2.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/1.1.0..1.2.0) - 2023-11-06
+#### Features
+- add shell completion generation - ([22f275e](https://gitlab.com/woshilapin/cargo-sonar/-/commit/22f275e5ab72a5cd7bec1c391b7887e884a3d5a2)) - Jean SIMARD
+
+- - -
+
 ## [1.1.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/1.0.0..1.1.0) - 2023-11-04
 #### Features
 - support the new Sonar issue format - ([cdac849](https://gitlab.com/woshilapin/cargo-sonar/-/commit/cdac8492f8bf48ee4facd76b888238e75b77eab2)) - Jean SIMARD

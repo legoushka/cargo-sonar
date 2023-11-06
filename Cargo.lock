@@ -159,7 +159,7 @@ dependencies = [
 
 [[package]]
 name = "cargo-sonar"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "assert_cmd",
  "cargo_metadata",

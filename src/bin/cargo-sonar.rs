@@ -87,6 +87,7 @@ fn main() -> Result<()> {
             .filter(|&(i, ref args)| !(i == 1 && args == "sonar"))
             .map(|(_, args)| args),
     );
+    options.generate_completion();
 
     let options = &options;
     let converter = cargo_sonar::Converter::try_new()?;

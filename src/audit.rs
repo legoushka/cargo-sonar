@@ -107,8 +107,8 @@ mod tests {
             "dependency-count": 183
           },
           "settings": {
-            "target_arch": null,
-            "target_os": null,
+            "target_arch": [],
+            "target_os": [],
             "severity": null,
             "ignore": [],
             "informational_warnings": [

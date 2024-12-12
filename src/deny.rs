@@ -46,6 +46,7 @@ pub struct LicenseReport {
 
 #[derive(Debug, serde::Deserialize)]
 #[serde(untagged)]
+#[non_exhaustive]
 pub enum Report {
     Advisory(Box<AdvisoryReport>),
     License(Box<LicenseReport>),
@@ -60,6 +61,7 @@ impl<'lock> Deny<'lock> {
     ///
     /// # Errors
     /// May fail reading and parsing the file (IO errors).
+    #[inline]
     pub fn try_new<P>(json: P, lockfile: &'lock Lockfile) -> Result<Self>
     where
         P: AsRef<Path>,
@@ -73,7 +75,7 @@ impl<'lock> Deny<'lock> {
         let reader = BufReader::new(file);
         let issues = reader
             .lines()
-            .flatten()
+            .map_while(Result::ok)
             .flat_map(|line| serde_json::from_str::<serde_json::Value>(&line))
             .filter_map(|value| value.get("fields").map(ToString::to_string))
             .filter_map(move |s| match serde_json::from_str::<Report>(&s) {
@@ -92,6 +94,7 @@ impl<'lock> Deny<'lock> {
 impl<'lock> Iterator for Deny<'lock> {
     type Item = Issue<'lock>;
 
+    #[inline]
     fn next(&mut self) -> Option<Self::Item> {
         self.issues.next()
     }
@@ -100,51 +103,57 @@ impl<'lock> Iterator for Deny<'lock> {
 pub type Issue<'lock> = (&'lock Lockfile, Report);
 
 impl<'lock> crate::Issue for Issue<'lock> {
+    #[inline]
     fn analyzer_id(&self) -> String {
-        DENY_ENGINE.to_string()
+        DENY_ENGINE.to_owned()
     }
 
+    #[inline]
     fn issue_id(&self) -> String {
-        match &self.1 {
-            Report::Advisory(advisory) => advisory.id.to_string(),
-            Report::License(license) => license.code.clone(),
+        match self.1 {
+            Report::Advisory(ref advisory) => advisory.id.to_string(),
+            Report::License(ref license) => license.code.clone(),
         }
     }
 
+    #[inline]
     fn fingerprint(&self) -> md5::Digest {
-        match &self.1 {
-            Report::Advisory(advisory) => {
+        match self.1 {
+            Report::Advisory(ref advisory) => {
                 md5::compute(format!("{}:{}", advisory.package, advisory.id))
             }
-            Report::License(license) => md5::compute(license.code.clone()),
+            Report::License(ref license) => md5::compute(license.code.clone()),
         }
     }
 
+    #[inline]
     fn category(&self) -> Category {
-        match &self.1 {
+        match self.1 {
             Report::Advisory(_) => Category::Security,
             Report::License(_) => Category::Style,
         }
     }
 
+    #[inline]
     fn severity(&self) -> Severity {
-        match &self.1 {
+        match self.1 {
             Report::Advisory(_) => Severity::Major,
             Report::License(_) => Severity::Info,
         }
     }
 
+    #[inline]
     fn location(&self) -> Option<Location> {
-        let crate_name = match &self.1 {
-            Report::Advisory(advisory) => advisory.package.to_string(),
-            Report::License(license) => license.graphs.get(0)?.name.to_string(),
+        let crate_name = match self.1 {
+            Report::Advisory(ref advisory) => advisory.package.as_str().to_owned(),
+            Report::License(ref license) => license.graphs.first()?.name.as_str().to_owned(),
         };
-        let message = match &self.1 {
-            Report::Advisory(advisory) => format!(
+        let message = match self.1 {
+            Report::Advisory(ref advisory) => format!(
                 "{} (see https://github.com/rustsec/advisory-db/blob/main/crates/{}/{}.md)",
                 advisory.title, advisory.package, advisory.id
             ),
-            Report::License(license) => license
+            Report::License(ref license) => license
                 .labels
                 .iter()
                 .fold(license.message.clone(), |message, label| {
@@ -239,7 +248,7 @@ mod tests {
         let lockfile = Lockfile {
             lockfile_path: PathBuf::from("Cargo.lock"),
             dependencies: [(
-                "tracing-subscriber".to_string(),
+                "tracing-subscriber".to_owned(),
                 PackageRange {
                     range: TextRange {
                         start: Position {

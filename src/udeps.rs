@@ -11,6 +11,7 @@ use std::{
 const UDEPS_ENGINE: &str = "udeps";
 
 #[derive(Debug, Clone, Copy, strum::Display)]
+#[non_exhaustive]
 pub enum DependencyType {
     #[strum(serialize = "normal")]
     Normal,
@@ -64,6 +65,7 @@ pub struct Udeps<'lock> {
 impl<'lock> Iterator for Udeps<'lock> {
     type Item = Issue<'lock>;
 
+    #[inline]
     fn next(&mut self) -> Option<Self::Item> {
         self.issues.next()
     }
@@ -74,6 +76,7 @@ impl<'lock> Udeps<'lock> {
     ///
     /// # Errors
     /// May fail reading and parsing the file (IO errors).
+    #[inline]
     pub fn try_new<P>(json: P, lockfile: &'lock Lockfile) -> Result<Self>
     where
         P: AsRef<Path>,
@@ -116,21 +119,27 @@ pub type DependencyName = String;
 pub type Issue<'lock> = (&'lock Lockfile, PackageName, DependencyType, DependencyName);
 
 impl<'lock> crate::Issue for Issue<'lock> {
+    #[inline]
     fn analyzer_id(&self) -> String {
-        UDEPS_ENGINE.to_string()
+        UDEPS_ENGINE.to_owned()
     }
+    #[inline]
     fn issue_id(&self) -> String {
         format!("{}::{}", self.2, self.3)
     }
+    #[inline]
     fn fingerprint(&self) -> Digest {
         md5::compute(format!("{}::{}::{}", self.1, self.2, self.3))
     }
+    #[inline]
     fn category(&self) -> Category {
         Category::Security
     }
+    #[inline]
     fn severity(&self) -> Severity {
         Severity::Minor
     }
+    #[inline]
     fn location(&self) -> Option<Location> {
         let message = format!(
             "Dependency '{}' is unused as a {} dependency in package '{}'",

@@ -3,7 +3,9 @@ use std::collections::HashMap;
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+// ALLOW: Unused fields are part of the serialized schema for 'sonar-scanner'
 #[allow(dead_code)]
+#[non_exhaustive]
 pub enum Severity {
     High,
     Medium,
@@ -11,6 +13,7 @@ pub enum Severity {
 }
 
 impl From<crate::Severity> for Severity {
+    #[inline]
     fn from(severity: crate::Severity) -> Self {
         match severity {
             crate::Severity::Blocker | crate::Severity::Critical => Self::High,
@@ -30,6 +33,7 @@ pub struct TextRange {
 }
 
 impl From<crate::TextRange> for TextRange {
+    #[inline]
     fn from(range: crate::TextRange) -> Self {
         Self {
             start_line: range.start.line,
@@ -49,10 +53,11 @@ pub struct Location {
 }
 
 impl From<crate::Location> for Location {
+    #[inline]
     fn from(location: crate::Location) -> Self {
         Self {
             message: location.message,
-            file_path: location.path.to_str().map(ToOwned::to_owned).unwrap(),
+            file_path: location.path.to_string_lossy().into_owned(),
             text_range: TextRange::from(location.range),
         }
     }
@@ -63,6 +68,7 @@ impl From<crate::Location> for Location {
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 // ALLOW: Unused fields are part of the serialized schema for 'sonar-scanner'
 #[allow(dead_code)]
+#[non_exhaustive]
 pub enum CleanCodeAttribute {
     // Consistent
     Formatted,
@@ -89,6 +95,7 @@ pub enum CleanCodeAttribute {
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 // ALLOW: Unused fields are part of the serialized schema for 'sonar-scanner'
 #[allow(dead_code)]
+#[non_exhaustive]
 pub enum SoftwareQuality {
     Maintainability,
     Reliability,
@@ -96,6 +103,7 @@ pub enum SoftwareQuality {
 }
 
 impl From<crate::Category> for SoftwareQuality {
+    #[inline]
     fn from(category: crate::Category) -> Self {
         match category {
             crate::Category::Bug | crate::Category::Performance => SoftwareQuality::Reliability,
@@ -142,9 +150,16 @@ pub struct Issues {
 impl Issues {
     /// Give the number of generated issues
     #[must_use]
-    #[allow(clippy::len_without_is_empty)]
+    #[inline]
     pub fn len(&self) -> usize {
         self.issues.len()
+    }
+
+    /// Returns if there is no issues
+    #[must_use]
+    #[inline]
+    pub fn is_empty(&self) -> bool {
+        self.issues.is_empty()
     }
 }
 
@@ -205,7 +220,7 @@ mod tests {
     fn simple_issue() {
         let issues = Sonar::from_issues(vec![IssueType::Test(Issue)]);
         assert_eq!(issues.rules.len(), 1);
-        let rule = &issues.rules[0];
+        let rule = &issues.rules.first().unwrap();
         assert_eq!(rule.id, "fake::fake_issue");
         assert_eq!(rule.engine_id, "fake");
         assert_eq!(rule.name, "fake_issue");
@@ -215,14 +230,14 @@ mod tests {
             CleanCodeAttribute::Clear
         ));
         assert_eq!(rule.impacts.len(), 1);
-        let impact = &rule.impacts[0];
+        let impact = &rule.impacts.first().unwrap();
         assert!(matches!(
             impact.software_quality,
             SoftwareQuality::Maintainability
         ));
         assert!(matches!(impact.severity, Severity::Low));
         assert_eq!(issues.issues.len(), 1);
-        let issue = &issues.issues[0];
+        let issue = &issues.issues.first().unwrap();
         assert_eq!(issue.rule_id, "fake::fake_issue");
         assert_eq!(issue.primary_location.message, "this issue is bad!");
         assert_eq!(issue.primary_location.file_path, "Cargo.lock");

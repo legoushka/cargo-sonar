@@ -23,6 +23,7 @@ impl Clippy {
     ///
     /// # Errors
     /// May fail reading and parsing the file (IO errors).
+    #[inline]
     pub fn try_new<P>(json_path: P) -> eyre::Result<Self>
     where
         P: AsRef<Path>,
@@ -36,7 +37,7 @@ impl Clippy {
         let reader = BufReader::new(file);
         let compiler_messages = reader
             .lines()
-            .flatten()
+            .map_while(Result::ok)
             .flat_map(|line| serde_json::from_str::<cargo_metadata::Message>(&line))
             .filter_map(|message| {
                 if let Message::CompilerMessage(compiler_message) = message {
@@ -54,12 +55,14 @@ impl Clippy {
 impl Iterator for Clippy {
     type Item = CompilerMessage;
 
+    #[inline]
     fn next(&mut self) -> Option<Self::Item> {
         self.compiler_messages.next()
     }
 }
 
 impl From<&DiagnosticLevel> for Severity {
+    #[inline]
     fn from(level: &DiagnosticLevel) -> Self {
         match *level {
             DiagnosticLevel::Ice => Severity::Blocker,
@@ -72,6 +75,7 @@ impl From<&DiagnosticLevel> for Severity {
 }
 
 impl From<&DiagnosticSpan> for TextRange {
+    #[inline]
     fn from(span: &DiagnosticSpan) -> Self {
         TextRange {
             start: Position {
@@ -88,10 +92,12 @@ impl From<&DiagnosticSpan> for TextRange {
 
 pub type Issue = CompilerMessage;
 impl crate::Issue for Issue {
+    #[inline]
     fn analyzer_id(&self) -> String {
-        CLIPPY_ENGINE.to_string()
+        CLIPPY_ENGINE.to_owned()
     }
 
+    #[inline]
     fn issue_id(&self) -> String {
         self.message.code.as_ref().map_or_else(
             || String::from("unknown"),
@@ -99,31 +105,36 @@ impl crate::Issue for Issue {
                 diagnostic_code
                     .code
                     .trim_start_matches("clippy::")
-                    .to_string()
+                    .to_owned()
             },
         )
     }
 
+    #[inline]
     fn fingerprint(&self) -> md5::Digest {
         md5::compute(&self.message.message)
     }
 
+    #[inline]
     fn category(&self) -> Category {
         Category::Style
     }
 
+    #[inline]
     fn severity(&self) -> Severity {
         Severity::from(&self.message.level)
     }
 
+    #[inline]
     fn location(&self) -> Option<Location> {
-        self.message.spans.get(0).map(|span| Location {
+        self.message.spans.first().map(|span| Location {
             path: PathBuf::from(&span.file_name),
             range: TextRange::from(span),
             message: self.message.message.clone(),
         })
     }
 
+    #[inline]
     fn other_locations(&self) -> Vec<Location> {
         self.message
             .spans

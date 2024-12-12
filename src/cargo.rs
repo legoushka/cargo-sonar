@@ -23,6 +23,7 @@ pub struct Lockfile {
 
 impl Lockfile {
     #[must_use]
+    #[inline]
     pub fn dependency_range(&self, name: &str) -> TextRange {
         self.dependencies.get(name).map_or_else(
             || {
@@ -63,6 +64,7 @@ enum StateParser {
 impl TryFrom<&Path> for Lockfile {
     type Error = eyre::Error;
 
+    #[inline]
     fn try_from(lockfile_path: &Path) -> Result<Self, Self::Error> {
         let lockfile_path = lockfile_path
             .canonicalize()

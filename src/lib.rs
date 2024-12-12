@@ -37,6 +37,7 @@ use md5::Digest;
 use std::{marker::PhantomData, path::PathBuf};
 
 #[derive(Clone, Copy, Debug)]
+#[non_exhaustive]
 pub enum Severity {
     Blocker,
     Critical,
@@ -46,6 +47,7 @@ pub enum Severity {
 }
 
 #[derive(Clone, Copy, Debug)]
+#[non_exhaustive]
 pub enum Category {
     Bug,
     Complexity,
@@ -68,6 +70,7 @@ pub struct TextRange {
 }
 
 impl Default for TextRange {
+    #[inline]
     fn default() -> Self {
         Self {
             start: Position { line: 1, column: 0 },
@@ -90,6 +93,7 @@ pub trait Issue {
     fn issue_id(&self) -> String;
     /// Unique identifier of the issue. Default implementation concatenate
     /// `analyzer_id()` and `issue_id()`.
+    #[inline]
     fn issue_uid(&self) -> String {
         format!("{}::{}", self.analyzer_id(), self.issue_id())
     }
@@ -106,6 +110,7 @@ pub trait Issue {
     /// display in UI.
     fn location(&self) -> Option<Location>;
     /// Optional other locations related to the same issue.
+    #[inline]
     fn other_locations(&self) -> Vec<Location> {
         Vec::new()
     }
@@ -115,7 +120,7 @@ enum IssueType<'lock> {
     #[cfg(feature = "audit")]
     Audit(audit::Issue<'lock>),
     #[cfg(feature = "clippy")]
-    Clippy(clippy::Issue),
+    Clippy(Box<clippy::Issue>),
     #[cfg(feature = "deny")]
     Deny(deny::Issue<'lock>),
     #[cfg(feature = "outdated")]
@@ -133,110 +138,128 @@ enum IssueType<'lock> {
 }
 
 impl crate::Issue for IssueType<'_> {
+    #[inline]
     fn analyzer_id(&self) -> String {
-        match self {
+        match *self {
             #[cfg(feature = "audit")]
-            IssueType::Audit(audit) => audit.analyzer_id(),
+            IssueType::Audit(ref audit) => audit.analyzer_id(),
             #[cfg(feature = "clippy")]
-            IssueType::Clippy(clippy) => clippy.analyzer_id(),
+            IssueType::Clippy(ref clippy) => clippy.analyzer_id(),
             #[cfg(feature = "deny")]
-            IssueType::Deny(deny) => deny.analyzer_id(),
+            IssueType::Deny(ref deny) => deny.analyzer_id(),
             #[cfg(feature = "outdated")]
-            IssueType::Outdated(outdated) => outdated.analyzer_id(),
+            IssueType::Outdated(ref outdated) => outdated.analyzer_id(),
             #[cfg(feature = "udeps")]
-            IssueType::Udeps(udeps) => udeps.analyzer_id(),
+            IssueType::Udeps(ref udeps) => udeps.analyzer_id(),
             #[cfg(test)]
-            IssueType::Test(test) => test.analyzer_id(),
+            IssueType::Test(ref test) => test.analyzer_id(),
+            // ALLOW: only for tests
+            #[allow(clippy::unimplemented)]
             _ => unimplemented!(),
         }
     }
 
+    #[inline]
     fn issue_id(&self) -> String {
-        match self {
+        match *self {
             #[cfg(feature = "audit")]
-            IssueType::Audit(audit) => audit.issue_id(),
+            IssueType::Audit(ref audit) => audit.issue_id(),
             #[cfg(feature = "clippy")]
-            IssueType::Clippy(clippy) => clippy.issue_id(),
+            IssueType::Clippy(ref clippy) => clippy.issue_id(),
             #[cfg(feature = "deny")]
-            IssueType::Deny(deny) => deny.issue_id(),
+            IssueType::Deny(ref deny) => deny.issue_id(),
             #[cfg(feature = "outdated")]
-            IssueType::Outdated(outdated) => outdated.issue_id(),
+            IssueType::Outdated(ref outdated) => outdated.issue_id(),
             #[cfg(feature = "udeps")]
-            IssueType::Udeps(udeps) => udeps.issue_id(),
+            IssueType::Udeps(ref udeps) => udeps.issue_id(),
             #[cfg(test)]
-            IssueType::Test(test) => test.issue_id(),
+            IssueType::Test(ref test) => test.issue_id(),
+            // ALLOW: only for tests
+            #[allow(clippy::unimplemented)]
             _ => unimplemented!(),
         }
     }
 
+    #[inline]
     fn fingerprint(&self) -> Digest {
-        match self {
+        match *self {
             #[cfg(feature = "audit")]
-            IssueType::Audit(audit) => audit.fingerprint(),
+            IssueType::Audit(ref audit) => audit.fingerprint(),
             #[cfg(feature = "clippy")]
-            IssueType::Clippy(clippy) => clippy.fingerprint(),
+            IssueType::Clippy(ref clippy) => clippy.fingerprint(),
             #[cfg(feature = "deny")]
-            IssueType::Deny(deny) => deny.fingerprint(),
+            IssueType::Deny(ref deny) => deny.fingerprint(),
             #[cfg(feature = "outdated")]
-            IssueType::Outdated(outdated) => outdated.fingerprint(),
+            IssueType::Outdated(ref outdated) => outdated.fingerprint(),
             #[cfg(feature = "udeps")]
-            IssueType::Udeps(udeps) => udeps.fingerprint(),
+            IssueType::Udeps(ref udeps) => udeps.fingerprint(),
             #[cfg(test)]
-            IssueType::Test(test) => test.fingerprint(),
+            IssueType::Test(ref test) => test.fingerprint(),
+            // ALLOW: only for tests
+            #[allow(clippy::unimplemented)]
             _ => unimplemented!(),
         }
     }
 
+    #[inline]
     fn category(&self) -> Category {
-        match self {
+        match *self {
             #[cfg(feature = "audit")]
-            IssueType::Audit(audit) => audit.category(),
+            IssueType::Audit(ref audit) => audit.category(),
             #[cfg(feature = "clippy")]
-            IssueType::Clippy(clippy) => clippy.category(),
+            IssueType::Clippy(ref clippy) => clippy.category(),
             #[cfg(feature = "deny")]
-            IssueType::Deny(deny) => deny.category(),
+            IssueType::Deny(ref deny) => deny.category(),
             #[cfg(feature = "outdated")]
-            IssueType::Outdated(outdated) => outdated.category(),
+            IssueType::Outdated(ref outdated) => outdated.category(),
             #[cfg(feature = "udeps")]
-            IssueType::Udeps(udeps) => udeps.category(),
+            IssueType::Udeps(ref udeps) => udeps.category(),
             #[cfg(test)]
-            IssueType::Test(test) => test.category(),
+            IssueType::Test(ref test) => test.category(),
+            // ALLOW: only for tests
+            #[allow(clippy::unimplemented)]
             _ => unimplemented!(),
         }
     }
 
+    #[inline]
     fn severity(&self) -> Severity {
-        match self {
+        match *self {
             #[cfg(feature = "audit")]
-            IssueType::Audit(audit) => audit.severity(),
+            IssueType::Audit(ref audit) => audit.severity(),
             #[cfg(feature = "clippy")]
-            IssueType::Clippy(clippy) => clippy.severity(),
+            IssueType::Clippy(ref clippy) => clippy.severity(),
             #[cfg(feature = "deny")]
-            IssueType::Deny(deny) => deny.severity(),
+            IssueType::Deny(ref deny) => deny.severity(),
             #[cfg(feature = "outdated")]
-            IssueType::Outdated(outdated) => outdated.severity(),
+            IssueType::Outdated(ref outdated) => outdated.severity(),
             #[cfg(feature = "udeps")]
-            IssueType::Udeps(udeps) => udeps.severity(),
+            IssueType::Udeps(ref udeps) => udeps.severity(),
             #[cfg(test)]
-            IssueType::Test(test) => test.severity(),
+            IssueType::Test(ref test) => test.severity(),
+            // ALLOW: only for tests
+            #[allow(clippy::unimplemented)]
             _ => unimplemented!(),
         }
     }
 
+    #[inline]
     fn location(&self) -> Option<Location> {
-        match self {
+        match *self {
             #[cfg(feature = "audit")]
-            IssueType::Audit(audit) => audit.location(),
+            IssueType::Audit(ref audit) => audit.location(),
             #[cfg(feature = "clippy")]
-            IssueType::Clippy(clippy) => clippy.location(),
+            IssueType::Clippy(ref clippy) => clippy.location(),
             #[cfg(feature = "deny")]
-            IssueType::Deny(deny) => deny.location(),
+            IssueType::Deny(ref deny) => deny.location(),
             #[cfg(feature = "outdated")]
-            IssueType::Outdated(outdated) => outdated.location(),
+            IssueType::Outdated(ref outdated) => outdated.location(),
             #[cfg(feature = "udeps")]
-            IssueType::Udeps(udeps) => udeps.location(),
+            IssueType::Udeps(ref udeps) => udeps.location(),
             #[cfg(test)]
-            IssueType::Test(test) => test.location(),
+            IssueType::Test(ref test) => test.location(),
+            // ALLOW: only for tests
+            #[allow(clippy::unimplemented)]
             _ => unimplemented!(),
         }
     }
@@ -270,6 +293,7 @@ impl Converter {
     ///
     /// # Errors
     /// May fail when trying to read and parse the 'Cargo.lock' file.
+    #[inline]
     pub fn try_new() -> Result<Self> {
         let path = PathBuf::from("Cargo.lock");
         let lockfile = Lockfile::try_from(path.as_path())?;
@@ -290,7 +314,11 @@ impl Converter {
         #[cfg(feature = "clippy")]
         if options.clippy {
             issues = Box::new(
-                issues.chain(clippy::Clippy::try_new(&options.clippy_path)?.map(IssueType::Clippy)),
+                issues.chain(
+                    clippy::Clippy::try_new(&options.clippy_path)?
+                        .map(Box::new)
+                        .map(IssueType::Clippy),
+                ),
             );
         }
         #[cfg(feature = "deny")]
@@ -322,6 +350,7 @@ impl Converter {
     /// # Errors
     /// If any input file is having a problem to read or parse, this operation will result in an error.
     #[cfg(feature = "sonar")]
+    #[inline]
     pub fn sonarize(&self, options: &Command) -> Result<sonar::Issues> {
         self.report::<Sonar>(options)
     }
@@ -330,6 +359,7 @@ impl Converter {
     /// # Errors
     /// If any input file is having a problem to read or parse, this operation will result in an error.
     #[cfg(feature = "codeclimate")]
+    #[inline]
     pub fn codeclimatize(&self, options: &Command) -> Result<codeclimate::Issues> {
         self.report::<CodeClimate>(options)
     }

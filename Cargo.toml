@@ -3,7 +3,7 @@ name = "cargo-sonar"
 version = "1.2.0"
 authors = ["woshilapin <woshilapin@tuziwo.info>"]
 edition = "2021"
-rust-version = "1.56"
+rust-version = "1.57"
 license = "MIT"
 description = "Helper to transform reports from Rust tooling for code quality, into valid Sonar report"
 documentation = "https://docs.rs/cargo-sonar"
@@ -21,11 +21,11 @@ pkg-fmt = "bin"
 all-features = true
 
 [lints.clippy]
-all = "deny"
+all = { level = "deny", priority = -1 }
 arithmetic_side_effects = "warn"
 # 'clippy::restriction'
 as_conversions = "warn"
-cargo = "deny"
+cargo =  { level = "deny", priority = -1 } 
 create_dir = "warn"
 dbg_macro = "warn"
 decimal_literal_representation = "warn"
@@ -43,6 +43,7 @@ map_err_ignore = "warn"
 mem_forget = "warn"
 missing_inline_in_public_items = "warn"
 mod_module_files = "warn"
+multiple_crate_versions = "warn"
 multiple_inherent_impl = "warn"
 panic = "warn"
 panic_in_result_fn = "warn"
@@ -61,7 +62,7 @@ unseparated_literal_suffix = "warn"
 unwrap_in_result = "warn"
 unwrap_used = "warn"
 use_debug = "warn"
-verbose_file_read = "warn"
+verbose_file_reads = "warn"
 
 [dependencies]
 cargo_metadata = { version = "0.15", optional = true }

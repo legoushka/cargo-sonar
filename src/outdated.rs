@@ -33,6 +33,7 @@ pub struct Outdated<'lock> {
 impl<'lock> Iterator for Outdated<'lock> {
     type Item = Issue<'lock>;
 
+    #[inline]
     fn next(&mut self) -> Option<Self::Item> {
         self.issues.next()
     }
@@ -43,6 +44,7 @@ impl<'lock> Outdated<'lock> {
     ///
     /// # Errors
     /// May fail reading and parsing the file (IO errors).
+    #[inline]
     pub fn try_new<P>(json: P, lockfile: &'lock Lockfile) -> Result<Self>
     where
         P: AsRef<Path>,
@@ -56,7 +58,7 @@ impl<'lock> Outdated<'lock> {
         let reader = BufReader::new(file);
         let issues = reader
             .lines()
-            .flatten()
+            .map_while(Result::ok)
             .flat_map(|line| serde_json::from_str::<CrateMetadata>(&line))
             .flat_map(|crate_metadata| {
                 crate_metadata
@@ -75,26 +77,32 @@ pub type CrateName = String;
 pub type Issue<'lock> = (&'lock Lockfile, CrateName, Metadata);
 
 impl<'lock> crate::Issue for Issue<'lock> {
+    #[inline]
     fn analyzer_id(&self) -> String {
-        OUTDATED_ENGINE.to_string()
+        OUTDATED_ENGINE.to_owned()
     }
 
+    #[inline]
     fn issue_id(&self) -> String {
         self.2.name.clone()
     }
 
+    #[inline]
     fn fingerprint(&self) -> md5::Digest {
         md5::compute(format!("{}:{}", self.1, self.2.name))
     }
 
+    #[inline]
     fn category(&self) -> Category {
         Category::Security
     }
 
+    #[inline]
     fn severity(&self) -> Severity {
         Severity::Minor
     }
 
+    #[inline]
     fn location(&self) -> Option<Location> {
         let message = format!(
             "'{}' in crate '{}' is outdated and can be updated up to '{}'",
@@ -159,7 +167,7 @@ mod tests {
         let lockfile = Lockfile {
             lockfile_path: PathBuf::from("Cargo.lock"),
             dependencies: [(
-                "clap".to_string(),
+                "clap".to_owned(),
                 PackageRange {
                     range: TextRange {
                         start: Position {

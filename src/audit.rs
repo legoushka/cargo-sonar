@@ -15,6 +15,7 @@ impl<'lock> Audit<'lock> {
     ///
     /// # Errors
     /// May fail reading and parsing the file (IO errors).
+    #[inline]
     pub fn try_new<P>(json: P, lockfile: &'lock Lockfile) -> Result<Self>
     where
         P: AsRef<Path>,
@@ -41,6 +42,7 @@ impl<'lock> Audit<'lock> {
 impl<'lock> Iterator for Audit<'lock> {
     type Item = Issue<'lock>;
 
+    #[inline]
     fn next(&mut self) -> Option<Self::Item> {
         self.issues.next()
     }
@@ -49,22 +51,28 @@ impl<'lock> Iterator for Audit<'lock> {
 pub type Issue<'lock> = (&'lock Lockfile, Vulnerability);
 
 impl crate::Issue for Issue<'_> {
+    #[inline]
     fn analyzer_id(&self) -> String {
-        AUDIT_ENGINE.to_string()
+        AUDIT_ENGINE.to_owned()
     }
+    #[inline]
     fn issue_id(&self) -> String {
         self.1.advisory.id.to_string()
     }
+    #[inline]
     fn fingerprint(&self) -> md5::Digest {
         // For each package, each issue should be unique
         md5::compute(format!("{}:{}", self.1.advisory.package, self.issue_id()))
     }
+    #[inline]
     fn category(&self) -> Category {
         Category::Security
     }
+    #[inline]
     fn severity(&self) -> Severity {
         Severity::Major
     }
+    #[inline]
     fn location(&self) -> Option<Location> {
         let location = Location {
             path: self.0.lockfile_path.clone(),
@@ -272,7 +280,7 @@ mod tests {
         let lockfile = Lockfile {
             lockfile_path: PathBuf::from("Cargo.lock"),
             dependencies: [(
-                "time".to_string(),
+                "time".to_owned(),
                 PackageRange {
                     range: TextRange {
                         start: Position {

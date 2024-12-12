@@ -2,7 +2,9 @@ use crate::Issue as _;
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
+// ALLOW: Unused fields are part of the serialized schema for 'sonar-scanner'
 #[allow(dead_code)]
+#[non_exhaustive]
 pub enum Severity {
     Blocker,
     Critical,
@@ -12,6 +14,7 @@ pub enum Severity {
 }
 
 impl From<crate::Severity> for Severity {
+    #[inline]
     fn from(severity: crate::Severity) -> Self {
         match severity {
             crate::Severity::Blocker => Self::Blocker,
@@ -25,7 +28,9 @@ impl From<crate::Severity> for Severity {
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
+// ALLOW: Unused fields are part of the serialized schema for 'sonar-scanner'
 #[allow(dead_code)]
+#[non_exhaustive]
 pub enum Category {
     #[serde(rename = "Bug Risk")] // Yes, with a space 🤷
     BugRisk,
@@ -39,6 +44,7 @@ pub enum Category {
 }
 
 impl From<crate::Category> for Category {
+    #[inline]
     fn from(category: crate::Category) -> Self {
         match category {
             crate::Category::Bug => Self::BugRisk,
@@ -60,6 +66,7 @@ pub struct LineColumn {
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
+#[non_exhaustive]
 pub enum Position {
     Lines { begin: usize, end: usize },
     Positions { begin: LineColumn, end: LineColumn },
@@ -74,6 +81,7 @@ pub struct Location {
 }
 
 impl From<crate::Location> for Location {
+    #[inline]
     fn from(location: crate::Location) -> Self {
         Self {
             path: location.path.to_string_lossy().to_string(),
@@ -107,13 +115,21 @@ pub struct Issues(Vec<Issue>);
 impl Issues {
     /// Give the number of generated issues
     #[must_use]
-    #[allow(clippy::len_without_is_empty)]
+    #[inline]
     pub fn len(&self) -> usize {
         self.0.len()
+    }
+
+    /// Returns if there is no issues
+    #[must_use]
+    #[inline]
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
     }
 }
 
 impl FromIterator<Issue> for Issues {
+    #[inline]
     fn from_iter<T: IntoIterator<Item = Issue>>(issues: T) -> Self {
         Self(issues.into_iter().collect())
     }
@@ -150,13 +166,13 @@ mod tests {
     #[test]
     fn simple_issue() {
         let issues = CodeClimate::from_issues(vec![IssueType::Test(Issue)]);
-        let issue = &issues.0[0];
+        let issue = &issues.0.first().unwrap();
         assert_eq!(issue.check_name, "fake::fake_issue");
         assert!(matches!(issue.severity, Severity::Info));
         assert_eq!(issue.fingerprint, "1d623b89683f9ce4e074de1676d12416");
         assert_eq!(issue.description, "this issue is bad!");
         assert_eq!(issue.location.path, "Cargo.lock");
-        let Position::Positions { begin, end } = &issue.location.position else {
+        let Position::Positions { ref begin, ref end } = issue.location.position else {
             panic!("not matching a Position::Positions variant");
         };
         assert_eq!(begin.line, 1);

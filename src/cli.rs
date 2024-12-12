@@ -10,6 +10,7 @@ use std::path::PathBuf;
     feature = "udeps"
 ))]
 #[derive(Debug, Clone, Copy, PartialEq, clap::ValueEnum, strum::EnumString)]
+#[non_exhaustive]
 pub enum Issue {
     #[cfg(feature = "audit")]
     #[strum(serialize = "audit")]
@@ -30,6 +31,8 @@ pub enum Issue {
 
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq, clap::ValueEnum)]
 #[non_exhaustive]
+// ALLOW: 'SHell' is incorrectly detected as code that must be wrapped into backticks
+#[allow(clippy::doc_markdown)]
 pub enum Shell {
     /// Bourne Again SHell (bash)
     Bash,
@@ -40,6 +43,8 @@ pub enum Shell {
     /// Nushell
     Nushell,
     /// PowerShell
+    // ALLOW: 'PowerShell' is the name that does ends with 'Shell'
+    #[allow(clippy::enum_variant_names)]
     PowerShell,
     /// Z SHell (zsh)
     Zsh,
@@ -103,11 +108,12 @@ pub struct Command {
 }
 
 impl Command {
+    #[inline]
     pub fn generate_completion(&self) {
-        if let Some(shell) = &self.completion {
+        if let Some(ref shell) = self.completion {
             let mut app = Self::command();
             let mut fd = std::io::stdout();
-            match shell {
+            match *shell {
                 Shell::Bash => generate(shells::Bash, &mut app, "cargo-sonar", &mut fd),
                 Shell::Elvish => generate(shells::Elvish, &mut app, "cargo-sonar", &mut fd),
                 Shell::Fish => generate(shells::Fish, &mut app, "cargo-sonar", &mut fd),

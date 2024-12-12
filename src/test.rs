@@ -5,11 +5,11 @@ use crate::{Category, Location, Position, Severity, TextRange};
 pub struct Issue;
 impl crate::Issue for Issue {
     fn analyzer_id(&self) -> String {
-        "fake".to_string()
+        "fake".to_owned()
     }
 
     fn issue_id(&self) -> String {
-        "fake_issue".to_string()
+        "fake_issue".to_owned()
     }
 
     fn fingerprint(&self) -> md5::Digest {
@@ -34,7 +34,7 @@ impl crate::Issue for Issue {
                     column: 42,
                 },
             },
-            message: "this issue is bad!".to_string(),
+            message: "this issue is bad!".to_owned(),
         };
         Some(location)
     }

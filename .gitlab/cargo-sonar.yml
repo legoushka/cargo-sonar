@@ -8,8 +8,6 @@ cargo-sonar:
     - cargo-deny
     - cargo-outdated
     - cargo-udeps
-  rules:
-    - if: $SONAR_TOKEN != null
   script:
     - cargo run --bin cargo-sonar -- --audit --clippy --deny --outdated --udeps
     - cargo run --bin cargo-codeclimate -- --audit --clippy --deny --outdated --udeps

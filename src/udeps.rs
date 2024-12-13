@@ -118,7 +118,7 @@ pub type PackageName = String;
 pub type DependencyName = String;
 pub type Issue<'lock> = (&'lock Lockfile, PackageName, DependencyType, DependencyName);
 
-impl<'lock> crate::Issue for Issue<'lock> {
+impl crate::Issue for Issue<'_> {
     #[inline]
     fn analyzer_id(&self) -> String {
         UDEPS_ENGINE.to_owned()

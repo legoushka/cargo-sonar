@@ -76,7 +76,7 @@ impl<'lock> Outdated<'lock> {
 pub type CrateName = String;
 pub type Issue<'lock> = (&'lock Lockfile, CrateName, Metadata);
 
-impl<'lock> crate::Issue for Issue<'lock> {
+impl crate::Issue for Issue<'_> {
     #[inline]
     fn analyzer_id(&self) -> String {
         OUTDATED_ENGINE.to_owned()

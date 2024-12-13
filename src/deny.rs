@@ -102,7 +102,7 @@ impl<'lock> Iterator for Deny<'lock> {
 
 pub type Issue<'lock> = (&'lock Lockfile, Report);
 
-impl<'lock> crate::Issue for Issue<'lock> {
+impl crate::Issue for Issue<'_> {
     #[inline]
     fn analyzer_id(&self) -> String {
         DENY_ENGINE.to_owned()

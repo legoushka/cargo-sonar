@@ -24,7 +24,6 @@ include:
   - component: gitlab.com/woshilapin/cicd-components/cargo-outdated@main
   - component: gitlab.com/woshilapin/cicd-components/cargo-publish@main
   - component: gitlab.com/woshilapin/cicd-components/cargo-tarpaulin@main
-  - component: gitlab.com/woshilapin/cicd-components/cargo-tomlfmt@main
   - component: gitlab.com/woshilapin/cicd-components/cargo-udeps@main
   - component: gitlab.com/woshilapin/cicd-components/codecov@main
     inputs:
@@ -48,6 +47,7 @@ include:
   - component: gitlab.com/woshilapin/cicd-components/sonar-scanner@main
     inputs:
       sonar-token: ${SONAR_TOKEN}
+  - component: gitlab.com/woshilapin/cicd-components/taplo@main
   - component: gitlab.com/woshilapin/cicd-components/typos@main
 
   # This one can't be made into a component because it depends on a dynamic list

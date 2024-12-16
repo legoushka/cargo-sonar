@@ -90,7 +90,14 @@ audit = ["dyn-iter", "rustsec"]
 clippy = ["dyn-iter", "cargo_metadata"]
 ## Support for converting into the [`codeclimate`](https://github.com/codeclimate/platform/blob/master/spec/analyzers/SPEC.md) format
 codeclimate = []
-default = ["audit", "clippy", "codeclimate", "deny", "outdated", "sonar", "udeps",
+default = [
+  "audit",
+  "clippy",
+  "codeclimate",
+  "deny",
+  "outdated",
+  "sonar",
+  "udeps",
 ]
 ## Support for converting the output of [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny)
 deny = ["dyn-iter", "rustsec"]

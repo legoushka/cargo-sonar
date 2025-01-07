@@ -71,6 +71,7 @@ pub struct TextRange {
 
 impl TextRange {
     #[inline]
+    #[must_use]
     pub fn new(
         (start_line, start_column): (usize, usize),
         (end_line, end_column): (usize, usize),

@@ -34,6 +34,7 @@ pub struct TextRange {
 
 impl TextRange {
     #[inline]
+    #[must_use]
     pub fn new(
         (start_line, start_column): (usize, usize),
         (end_line, end_column): (usize, usize),
@@ -44,11 +45,7 @@ impl TextRange {
             start_column,
             // sonar-scanner needs a range from at least one character
             end_column: end_column
-                + if start_line == end_line && start_column == end_column {
-                    1
-                } else {
-                    0
-                },
+                + usize::from(start_line == end_line && start_column == end_column),
         }
     }
 }

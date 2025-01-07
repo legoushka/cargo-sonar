@@ -51,6 +51,16 @@ You can also download the binary directly from the
 
 ## From Docker/Podman
 
+The OCI images are hosted on the Gitlab container registry of the project.
+
+```
+export CONTAINER_ENGINE=docker # or CONTAINER_ENGINE=podman
+${CONTAINER_ENGINE} pull registry.gitlab.com/woshilapin/cargo-sonar
+${CONTAINER_ENGINE} run registry.gitlab.com/woshilapin/cargo-sonar --help
+```
+
+If you prefer DockerHub, you can also pull them from DockerHub.
+
 ```
 export CONTAINER_ENGINE=docker # or CONTAINER_ENGINE=podman
 ${CONTAINER_ENGINE} pull docker.io/woshilapin/cargo-sonar
@@ -69,25 +79,14 @@ cargo install cargo-sonar
 cargo sonar --help
 ```
 
-## From Docker/Podman
-
-The OCI images are hosted on the Gitlab container registry of the project.
+## From source
 
 ```
-export CONTAINER_ENGINE=docker # or CONTAINER_ENGINE=podman
-${CONTAINER_ENGINE} pull registry.gitlab.com/woshilapin/cargo-sonar
-${CONTAINER_ENGINE} run registry.gitlab.com/woshilapin/cargo-sonar --help
+git clone https://gitlab.com/woshilapin/cargo-sonar.git
+cd cargo-sonar/
+cargo install -- path .
+cargo sonar --help
 ```
-
-If you prefer DockerHub, you can also pull them from DockerHub.
-
-```
-export CONTAINER_ENGINE=docker # or CONTAINER_ENGINE=podman
-${CONTAINER_ENGINE} pull docker.io/woshilapin/cargo-sonar
-${CONTAINER_ENGINE} run docker.io/woshilapin/cargo-sonar --help
-```
-
-By default, the working directory in the container is `/tmp`.
 
 # Use
 

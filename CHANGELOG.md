@@ -2,6 +2,19 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.3.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/2edd13cf56336af585a4efd2f94455dd41832eca..1.3.0) - 2025-01-07
+#### Bug Fixes
+- remove minor clippy lints - ([19338b6](https://gitlab.com/woshilapin/cargo-sonar/-/commit/19338b6b86311fc9f585e34507d9a4c427670e11)) - Jean SIMARD
+- cargo-codeclimate binary was failing to run - ([2edd13c](https://gitlab.com/woshilapin/cargo-sonar/-/commit/2edd13cf56336af585a4efd2f94455dd41832eca)) - Jean SIMARD
+#### Documentation
+- add badges to the README - ([1ec16b6](https://gitlab.com/woshilapin/cargo-sonar/-/commit/1ec16b6a0c30571f32306928ec8b9f625f6b0f20)) - Jean SIMARD
+- update installation instructions - ([60541ef](https://gitlab.com/woshilapin/cargo-sonar/-/commit/60541efd749db3851628fe44985f08d6e3b81a25)) - Jean SIMARD
+#### Features
+- bump to 'thiserror:2' - ([7828458](https://gitlab.com/woshilapin/cargo-sonar/-/commit/78284583a34c5ea677e29b59db543c0e42e2c0cb)) - Jean SIMARD
+- upgrade dependencies - ([f2cdb7f](https://gitlab.com/woshilapin/cargo-sonar/-/commit/f2cdb7fa31eecdf9db3e4f4ff29747c00c4b5002)) - Jean SIMARD
+
+- - -
+
 ## [1.2.1](https://gitlab.com/woshilapin/cargo-sonar/-/compare/af8ea4474d98f60e433f92398608090b82df31f3..1.2.1) - 2025-01-07
 #### Bug Fixes
 - produce non-empty ranges - ([09b1603](https://gitlab.com/woshilapin/cargo-sonar/-/commit/09b160340b124ce8083d196bab1079160e86b3ec)) - Jean SIMARD

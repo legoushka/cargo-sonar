@@ -2,6 +2,24 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.2.1](https://gitlab.com/woshilapin/cargo-sonar/-/compare/af8ea4474d98f60e433f92398608090b82df31f3..1.2.1) - 2025-01-07
+#### Bug Fixes
+- produce non-empty ranges - ([09b1603](https://gitlab.com/woshilapin/cargo-sonar/-/commit/09b160340b124ce8083d196bab1079160e86b3ec)) - Jean SIMARD
+#### Build system
+- move 'clippy' lints to 'Cargo.toml' - ([af8ea44](https://gitlab.com/woshilapin/cargo-sonar/-/commit/af8ea4474d98f60e433f92398608090b82df31f3)) - Jean SIMARD
+#### Continuous Integration
+- replace 'cargo-tomlfmt' with 'taplo' - ([cb6bd32](https://gitlab.com/woshilapin/cargo-sonar/-/commit/cb6bd3281ee358acdaba4c53a0853b8461cb9f62)) - Jean SIMARD
+- do not depend on 'SONAR_TOKEN' for launching 'cargo-sonar' - ([91cc530](https://gitlab.com/woshilapin/cargo-sonar/-/commit/91cc5309adf5206e64f0234a76596e12062b258c)) - Jean SIMARD
+#### Miscellaneous Chores
+- **(gitlab-ci)** remove duplicate pipelines - ([2c045d9](https://gitlab.com/woshilapin/cargo-sonar/-/commit/2c045d93a8142936502eee1fa38fe1408f828378)) - Vasileios Anagnostopoulos
+- update dependencies - ([3dd80e2](https://gitlab.com/woshilapin/cargo-sonar/-/commit/3dd80e27bd0b3713458cec4298d547e49c2a9550)) - Vasileios Anagnostopoulos
+- add guix 'manifest.scm' - ([38e0121](https://gitlab.com/woshilapin/cargo-sonar/-/commit/38e0121f4eee760764ee1c5ca339ea50d29b2077)) - Jean SIMARD
+- remove some needless lifetimes - ([9fc0b93](https://gitlab.com/woshilapin/cargo-sonar/-/commit/9fc0b937e6a94c5fcc5632697caaafedf35511b4)) - Jean SIMARD
+- add 'clippy.toml' to ignore panic in tests - ([a9ed24b](https://gitlab.com/woshilapin/cargo-sonar/-/commit/a9ed24b28a174111c0c453b961040f14ef858ca1)) - Jean SIMARD
+- fix 'clippy:1.83' warnings - ([ce5aa92](https://gitlab.com/woshilapin/cargo-sonar/-/commit/ce5aa92de947ebca0673d8fa352afe7cc6c45668)) - Jean SIMARD
+
+- - -
+
 ## [1.2.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/1.1.0..1.2.0) - 2023-11-06
 #### Features
 - add shell completion generation - ([22f275e](https://gitlab.com/woshilapin/cargo-sonar/-/commit/22f275e5ab72a5cd7bec1c391b7887e884a3d5a2)) - Jean SIMARD

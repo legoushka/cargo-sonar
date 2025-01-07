@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use crate::{Category, Location, Position, Severity, TextRange};
+use crate::{Category, Location, Severity, TextRange};
 
 pub struct Issue;
 impl crate::Issue for Issue {
@@ -27,13 +27,7 @@ impl crate::Issue for Issue {
     fn location(&self) -> Option<Location> {
         let location = Location {
             path: PathBuf::from("Cargo.lock"),
-            range: TextRange {
-                start: Position { line: 1, column: 1 },
-                end: Position {
-                    line: 2,
-                    column: 42,
-                },
-            },
+            range: TextRange::new((1, 1), (2, 42)),
             message: "this issue is bad!".to_owned(),
         };
         Some(location)

@@ -172,7 +172,7 @@ impl crate::Issue for Issue<'_> {
 #[cfg(test)]
 mod tests {
     use crate::{
-        Category, Issue as _, Position, Severity, TextRange,
+        Category, Issue as _, Severity, TextRange,
         {cargo::PackageRange, deny::Deny, Lockfile},
     };
     use std::{io::Write as _, path::PathBuf};
@@ -250,36 +250,9 @@ mod tests {
             dependencies: [(
                 "tracing-subscriber".to_owned(),
                 PackageRange {
-                    range: TextRange {
-                        start: Position {
-                            line: 935,
-                            column: 1,
-                        },
-                        end: Position {
-                            line: 951,
-                            column: 2,
-                        },
-                    },
-                    name_range: TextRange {
-                        start: Position {
-                            line: 936,
-                            column: 9,
-                        },
-                        end: Position {
-                            line: 936,
-                            column: 26,
-                        },
-                    },
-                    version_range: TextRange {
-                        start: Position {
-                            line: 937,
-                            column: 12,
-                        },
-                        end: Position {
-                            line: 937,
-                            column: 17,
-                        },
-                    },
+                    range: TextRange::new((935, 1), (951, 2)),
+                    name_range: TextRange::new((936, 9), (936, 26)),
+                    version_range: TextRange::new((937, 12), (937, 17)),
                 },
             )]
             .into_iter()

@@ -1,4 +1,4 @@
-use crate::{Category, Location, Position, Severity, TextRange};
+use crate::{Category, Location, Severity, TextRange};
 use cargo_metadata::{
     diagnostic::{DiagnosticLevel, DiagnosticSpan},
     CompilerMessage, Message,
@@ -77,16 +77,10 @@ impl From<&DiagnosticLevel> for Severity {
 impl From<&DiagnosticSpan> for TextRange {
     #[inline]
     fn from(span: &DiagnosticSpan) -> Self {
-        TextRange {
-            start: Position {
-                line: span.line_start,
-                column: span.column_start.saturating_sub(1),
-            },
-            end: Position {
-                line: span.line_end,
-                column: span.column_end.saturating_sub(1),
-            },
-        }
+        TextRange::new(
+            (span.line_start, span.column_start.saturating_sub(1)),
+            (span.line_end, span.column_end.saturating_sub(1)),
+        )
     }
 }
 

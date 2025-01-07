@@ -89,7 +89,7 @@ impl crate::Issue for Issue<'_> {
 #[cfg(test)]
 mod tests {
     use crate::{
-        Category, Issue as _, Position, Severity, TextRange,
+        Category, Issue as _, Severity, TextRange,
         {audit::Audit, cargo::PackageRange, Lockfile},
     };
     use std::{io::Write as _, path::PathBuf};
@@ -282,36 +282,9 @@ mod tests {
             dependencies: [(
                 "time".to_owned(),
                 PackageRange {
-                    range: TextRange {
-                        start: Position {
-                            line: 175,
-                            column: 1,
-                        },
-                        end: Position {
-                            line: 184,
-                            column: 2,
-                        },
-                    },
-                    name_range: TextRange {
-                        start: Position {
-                            line: 176,
-                            column: 9,
-                        },
-                        end: Position {
-                            line: 176,
-                            column: 12,
-                        },
-                    },
-                    version_range: TextRange {
-                        start: Position {
-                            line: 177,
-                            column: 12,
-                        },
-                        end: Position {
-                            line: 177,
-                            column: 16,
-                        },
-                    },
+                    range: TextRange::new((175, 1), (184, 2)),
+                    name_range: TextRange::new((176, 9), (176, 12)),
+                    version_range: TextRange::new((177, 12), (177, 16)),
                 },
             )]
             .into_iter()

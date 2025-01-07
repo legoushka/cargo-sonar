@@ -58,7 +58,7 @@ pub enum Category {
 }
 
 #[derive(Clone, Copy, Debug)]
-pub struct Position {
+struct Position {
     line: usize,
     column: usize,
 }
@@ -69,13 +69,29 @@ pub struct TextRange {
     end: Position,
 }
 
+impl TextRange {
+    #[inline]
+    pub fn new(
+        (start_line, start_column): (usize, usize),
+        (end_line, end_column): (usize, usize),
+    ) -> Self {
+        Self {
+            start: Position {
+                line: start_line,
+                column: start_column,
+            },
+            end: Position {
+                line: end_line,
+                column: end_column,
+            },
+        }
+    }
+}
+
 impl Default for TextRange {
     #[inline]
     fn default() -> Self {
-        Self {
-            start: Position { line: 1, column: 0 },
-            end: Position { line: 1, column: 1 },
-        }
+        Self::new((1, 0), (1, 0))
     }
 }
 

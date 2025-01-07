@@ -1,4 +1,4 @@
-use crate::{Position, TextRange};
+use crate::TextRange;
 use eyre::Context as _;
 use std::{
     collections::BTreeMap,
@@ -28,10 +28,7 @@ impl Lockfile {
         self.dependencies.get(name).map_or_else(
             || {
                 error!("failed to find a corresponding text range for dependency '{}'. This is probably a bug in `cargo-sonar`, if you can please report an issue at https://gitlab.com/woshilapin/cargo-sonar/-/issues, we'd be happy to try and fix it.", name);
-                TextRange {
-                    start: Position { line:1, column:0 },
-                    end: Position { line:1, column:1 },
-                }
+                TextRange::new((1, 0), (1, 0))
             },
             |ranges| ranges.range,
         )
@@ -87,16 +84,7 @@ impl TryFrom<&Path> for Lockfile {
                 let end_column = line
                     .rfind('"')
                     .unwrap_or_else(|| line.len().saturating_sub(1));
-                TextRange {
-                    start: Position {
-                        line: line_num,
-                        column: start_column,
-                    },
-                    end: Position {
-                        line: line_num,
-                        column: end_column,
-                    },
-                }
+                TextRange::new((line_num, start_column), (line_num, end_column))
             };
             match state {
                 StateParser::End if line == "[[package]]" => {
@@ -131,16 +119,7 @@ impl TryFrom<&Path> for Lockfile {
                     name_range,
                     version_range,
                 } if line.is_empty() => {
-                    let range = TextRange {
-                        start: Position {
-                            line: start_line,
-                            column: 0,
-                        },
-                        end: Position {
-                            line: line_num,
-                            column: 0,
-                        },
-                    };
+                    let range = TextRange::new((start_line, 0), (line_num, 0));
                     let package_range = PackageRange {
                         range,
                         name_range,

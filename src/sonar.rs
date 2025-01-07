@@ -32,15 +32,34 @@ pub struct TextRange {
     pub end_column: usize,
 }
 
+impl TextRange {
+    #[inline]
+    pub fn new(
+        (start_line, start_column): (usize, usize),
+        (end_line, end_column): (usize, usize),
+    ) -> Self {
+        Self {
+            start_line,
+            end_line,
+            start_column,
+            // sonar-scanner needs a range from at least one character
+            end_column: end_column
+                + if start_line == end_line && start_column == end_column {
+                    1
+                } else {
+                    0
+                },
+        }
+    }
+}
+
 impl From<crate::TextRange> for TextRange {
     #[inline]
     fn from(range: crate::TextRange) -> Self {
-        Self {
-            start_line: range.start.line,
-            end_line: range.end.line,
-            start_column: range.start.column,
-            end_column: range.end.column,
-        }
+        Self::new(
+            (range.start.line, range.start.column),
+            (range.end.line, range.end.column),
+        )
     }
 }
 

@@ -221,6 +221,6 @@ mod tests {
         assert_eq!(location.range.start.line, 1);
         assert_eq!(location.range.end.line, 1);
         assert_eq!(location.range.start.column, 0);
-        assert_eq!(location.range.end.column, 1);
+        assert_eq!(location.range.end.column, 0);
     }
 }

@@ -42,7 +42,7 @@ fn main() -> Result<()> {
     let options = cargo_sonar::Command::parse_from(
         std::env::args_os()
             .enumerate()
-            .filter(|&(i, ref args)| !(i == 1 && args == "sonar"))
+            .filter(|&(i, ref args)| !(i == 1 && args == "codeclimate"))
             .map(|(_, args)| args),
     );
 

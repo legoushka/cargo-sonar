@@ -115,7 +115,7 @@ First generate a report from any [supported tool](#supported-tools), for example
 `clippy`.
 
 ```
-cargo clippy --message-format > my-clippy-report.json
+cargo clippy --message-format=json > my-clippy-report.json
 ```
 
 Then convert this report.

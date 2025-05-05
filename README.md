@@ -11,6 +11,13 @@
 `cargo-sonar` help you to use the tools of the Rust community and report the
 information to Sonarcloud (or Sonarqube).
 
+> [!note]
+> Since April 2025, SonarQube supports Rust out-of-the-box (see the
+> [announcement](https://community.sonarsource.com/t/sonarqube-now-supports-rust/138933?utm_source=beamer&utm_medium=sidebar&utm_campaign=New-Support-for-Rust&utm_content=ctalink)).
+> This is great news because it means a good and homogeneous integration of some
+> `clippy` lints into Sonar ecosystem. However, it is not yet a full replacement
+> for `cargo-sonar` because `cargo-sonar` supports more than just `clippy`.
+
 `cargo-codeclimate` help you in the same way providing a CodeClimate output
 format. Note that Gitlab does also understand CodeClimate format.
 

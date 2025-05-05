@@ -12,7 +12,11 @@ include:
       gitlab-token: $GITLAB_TOKEN
   - component: gitlab.com/woshilapin/cicd-components/cargo-clippy@main
   - component: gitlab.com/woshilapin/cicd-components/cargo-deny@main
-  - component: gitlab.com/woshilapin/cicd-components/cargo-direct-minimal-versions@main
+  # 'color-spantrace' is an indirect dependency through 'color-eyre'. Both
+  # 'color-eyre' and 'color-spantrace' depends on 'owo-colors', but starting
+  # version '0.2.2', they depend on different versions of 'owo-colors' which
+  # makes the build break with 'direct-minimal-versions'
+  # - component: gitlab.com/woshilapin/cicd-components/cargo-direct-minimal-versions@main
   - component: gitlab.com/woshilapin/cicd-components/cargo-doc@main
   - component: gitlab.com/woshilapin/cicd-components/cargo-fmt@main
   - component: gitlab.com/woshilapin/cicd-components/cargo-hack@main

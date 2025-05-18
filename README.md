@@ -135,6 +135,16 @@ project.properties` file.
 cargo clippy --message-format=json > clippy.json
 ```
 
+> [!caution]
+> `clippy` may report the duplicate errors. Usually, `cargo
+> clippy` will remove the duplicate automatically... except
+> when using `--message-format=json`. You can use [`cargo
+> deduplicate-warnings`](https://crates.io/crates/cargo-deduplicate-warnings) to
+> trim the JSON output.
+> ```
+> cargo clippy --message-format json | cargo deduplicate-warnings | my-clippy-report.json
+> ```
+
 ## `cargo-audit`
 
 ```

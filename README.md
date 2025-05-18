@@ -48,6 +48,8 @@ installed `cargo-sonar`, you did also installed `cargo-codeclimate`.
   - [Tagging](#tagging)
   - [Package on crates.io](#package-on-cratesio)
   - [Docker image](#docker-image)
+- [Alternatives](#alternatives)
+  - [`cargo-sarif`](#cargo-sarif)
 - [Todo list](#todo-list)
 
 # Installation
@@ -222,6 +224,22 @@ git checkout 1.2.3
 buildah bud --layers --tag woshilapin/cargo-sonar:1.2.3
 buildah push woshilapin/cargo-sonar:1.2.3
 ```
+
+# Alternatives
+## `cargo-sarif`
+
+[`SARIF`](https://sarifweb.azurewebsites.net/) stands for Static
+Analysis Results Interchange Format. It's typically a standard format
+to express what a tool like `clippy` would report. [Sonar can consume
+SARIF](https://docs.sonarsource.com/sonarqube-server/latest/analyzing-source-code/importing-external-issues/importing-issues-from-sarif-reports/).
+
+[`cargo-sarif`](https://psastras.github.io/sarif-rs/) is a similar tool to
+`cargo-sonar`, which takes the output of `cargo clippy` to generate SARIF
+format. For the moment, `cargo-sonar` doesn't rely on a standard format
+of exchange, but directly talks to Sonar or CodeClimate. However, both
+`cargo-sonar` and `cargo-sarif` also consumes from other tools than `clippy`,
+each providing support for different kind of tools (see above for the one
+supported in `cargo-sonar`).
 
 # Todo list
 

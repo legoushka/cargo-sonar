@@ -49,16 +49,20 @@ fn main() -> Result<()> {
     let options = &options;
     let converter = cargo_sonar::Converter::try_new()?;
     let codeclimate = converter.codeclimatize(options)?;
-    let file = std::fs::File::create(&options.codeclimate_path)
-        .with_context(|| format!("failed to create '{:?}' file", &options.codeclimate_path))?;
+    let file = std::fs::File::create(&options.codeclimate_path).with_context(|| {
+        format!(
+            "failed to create '{}' file",
+            options.codeclimate_path.display()
+        )
+    })?;
     tracing::info!("{} codeclimate issues created", codeclimate.len());
     #[cfg(not(debug_assertions))]
     let writer = serde_json::to_writer;
     #[cfg(debug_assertions)]
     let writer = serde_json::to_writer_pretty;
     writer(file, &codeclimate).context(format!(
-        "failed to write sonar issues to '{:?}' file",
-        &options.codeclimate_path,
+        "failed to write sonar issues to '{}' file",
+        options.codeclimate_path.display(),
     ))?;
 
     Ok(())

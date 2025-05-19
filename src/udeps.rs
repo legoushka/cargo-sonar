@@ -83,8 +83,8 @@ impl<'lock> Udeps<'lock> {
     {
         let file = File::open(json.as_ref()).with_context(|| {
             format!(
-                "failed to open 'cargo-udeps' report from '{:?}' file",
-                json.as_ref()
+                "failed to open 'cargo-udeps' report from '{}' file",
+                json.as_ref().display(),
             )
         })?;
         let outcome = serde_json::from_reader::<_, Outcome>(file).with_context(|| {

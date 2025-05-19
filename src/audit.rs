@@ -22,8 +22,8 @@ impl<'lock> Audit<'lock> {
     {
         let file = File::open(json.as_ref()).with_context(|| {
             format!(
-                "failed to open 'cargo-audit' report from '{:?}' file",
-                json.as_ref()
+                "failed to open 'cargo-audit' report from '{}' file",
+                json.as_ref().display(),
             )
         })?;
         let report = serde_json::from_reader::<_, Report>(file)

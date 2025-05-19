@@ -44,8 +44,9 @@ impl TextRange {
             end_line,
             start_column,
             // sonar-scanner needs a range from at least one character
-            end_column: end_column
-                + usize::from(start_line == end_line && start_column == end_column),
+            end_column: end_column.saturating_add(usize::from(
+                start_line == end_line && start_column == end_column,
+            )),
         }
     }
 }

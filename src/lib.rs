@@ -135,7 +135,7 @@ pub trait Issue {
 
 enum IssueType<'lock> {
     #[cfg(feature = "audit")]
-    Audit(audit::Issue<'lock>),
+    Audit(Box<audit::Issue<'lock>>),
     #[cfg(feature = "clippy")]
     Clippy(Box<clippy::Issue>),
     #[cfg(feature = "deny")]
@@ -324,9 +324,13 @@ impl Converter {
         let mut issues: Box<dyn Iterator<Item = IssueType<'_>>> = Box::new(std::iter::empty());
         #[cfg(feature = "audit")]
         if options.audit {
-            issues = Box::new(issues.chain(
-                audit::Audit::try_new(&options.audit_path, &self.lockfile)?.map(IssueType::Audit),
-            ));
+            issues = Box::new(
+                issues.chain(
+                    audit::Audit::try_new(&options.audit_path, &self.lockfile)?
+                        .map(Box::new)
+                        .map(IssueType::Audit),
+                ),
+            );
         }
         #[cfg(feature = "clippy")]
         if options.clippy {

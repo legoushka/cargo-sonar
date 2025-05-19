@@ -30,8 +30,8 @@ impl Clippy {
     {
         let file = File::open(json_path.as_ref()).with_context(|| {
             format!(
-                "failed to open 'cargo-clippy' report from '{:?}' file",
-                json_path.as_ref()
+                "failed to open 'cargo-clippy' report from '{}' file",
+                json_path.as_ref().display(),
             )
         })?;
         let reader = BufReader::new(file);

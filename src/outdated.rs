@@ -51,8 +51,8 @@ impl<'lock> Outdated<'lock> {
     {
         let file = File::open(json.as_ref()).with_context(|| {
             format!(
-                "failed to open 'cargo-outdated' report from '{:?}' file",
-                json.as_ref()
+                "failed to open 'cargo-outdated' report from '{}' file",
+                json.as_ref().display(),
             )
         })?;
         let reader = BufReader::new(file);

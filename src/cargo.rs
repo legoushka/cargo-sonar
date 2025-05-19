@@ -65,10 +65,10 @@ impl TryFrom<&Path> for Lockfile {
     fn try_from(lockfile_path: &Path) -> Result<Self, Self::Error> {
         let lockfile_path = lockfile_path
             .canonicalize()
-            .with_context(|| format!("failed to canonicalize '{lockfile_path:?}"))?;
+            .with_context(|| format!("failed to canonicalize '{}", lockfile_path.display()))?;
         let mut dependencies = BTreeMap::new();
         let file = File::open(&lockfile_path)
-            .with_context(|| format!("failed to open '{lockfile_path:?}"))?;
+            .with_context(|| format!("failed to open '{}", lockfile_path.display()))?;
         let reader = BufReader::new(file);
         let mut state = StateParser::End;
         for (line_num, line) in reader

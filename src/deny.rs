@@ -48,7 +48,7 @@ pub struct LicenseReport {
 #[serde(untagged)]
 #[non_exhaustive]
 pub enum Report {
-    Advisory(Box<AdvisoryReport>),
+    Advisory { advisory: Box<AdvisoryReport> },
     License(Box<LicenseReport>),
 }
 
@@ -111,7 +111,7 @@ impl crate::Issue for Issue<'_> {
     #[inline]
     fn issue_id(&self) -> String {
         match self.1 {
-            Report::Advisory(ref advisory) => advisory.id.to_string(),
+            Report::Advisory { ref advisory } => advisory.id.to_string(),
             Report::License(ref license) => license.code.clone(),
         }
     }
@@ -119,7 +119,7 @@ impl crate::Issue for Issue<'_> {
     #[inline]
     fn fingerprint(&self) -> md5::Digest {
         match self.1 {
-            Report::Advisory(ref advisory) => {
+            Report::Advisory { ref advisory } => {
                 md5::compute(format!("{}:{}", advisory.package, advisory.id))
             }
             Report::License(ref license) => md5::compute(license.code.clone()),
@@ -129,7 +129,7 @@ impl crate::Issue for Issue<'_> {
     #[inline]
     fn category(&self) -> Category {
         match self.1 {
-            Report::Advisory(_) => Category::Security,
+            Report::Advisory { .. } => Category::Security,
             Report::License(_) => Category::Style,
         }
     }
@@ -137,7 +137,7 @@ impl crate::Issue for Issue<'_> {
     #[inline]
     fn severity(&self) -> Severity {
         match self.1 {
-            Report::Advisory(_) => Severity::Major,
+            Report::Advisory { .. } => Severity::Major,
             Report::License(_) => Severity::Info,
         }
     }
@@ -145,11 +145,11 @@ impl crate::Issue for Issue<'_> {
     #[inline]
     fn location(&self) -> Option<Location> {
         let crate_name = match self.1 {
-            Report::Advisory(ref advisory) => advisory.package.as_str().to_owned(),
+            Report::Advisory { ref advisory } => advisory.package.as_str().to_owned(),
             Report::License(ref license) => license.graphs.first()?.name.as_str().to_owned(),
         };
         let message = match self.1 {
-            Report::Advisory(ref advisory) => format!(
+            Report::Advisory { ref advisory } => format!(
                 "{} (see https://github.com/rustsec/advisory-db/blob/main/crates/{}/{}.md)",
                 advisory.title, advisory.package, advisory.id
             ),
@@ -272,5 +272,17 @@ mod tests {
         assert_eq!(location.range.end.line, 951);
         assert_eq!(location.range.start.column, 1);
         assert_eq!(location.range.end.column, 2);
+    }
+
+    #[test]
+    fn parsing_deny() {
+        let lockfile = Lockfile {
+            lockfile_path: PathBuf::from("tests/fixtures/Cargo.lock"),
+            dependencies: [].into_iter().collect(),
+        };
+
+        let deny = Deny::try_new("tests/fixtures/deny-2.json", &lockfile).unwrap();
+        let issues = deny.collect::<Vec<_>>();
+        assert_eq!(issues.len(), 1);
     }
 }

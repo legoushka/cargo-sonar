@@ -2,6 +2,21 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.3.1](https://gitlab.com/woshilapin/cargo-sonar/-/compare/9b99279c75a9e2580eb952f50e039cbb038b598b..1.3.1) - 2025-07-08
+#### Bug Fixes
+- Use correct schema for cargo-deny reports of type `Advisory` - ([fbeac05](https://gitlab.com/woshilapin/cargo-sonar/-/commit/fbeac052da2200425a0b11a810aeed47d8aa43ec)) - Wiktor Kwapisiewicz
+#### Continuous Integration
+- deactivate 'direct-minimal-versions' because of 'color-eyre' - ([e4f60fe](https://gitlab.com/woshilapin/cargo-sonar/-/commit/e4f60feb98d757c0f9a0f2703c8d315b8578b26b)) - Jean SIMARD
+#### Documentation
+- add a section for 'alternative' with 'cargo-sarif' - ([50e3722](https://gitlab.com/woshilapin/cargo-sonar/-/commit/50e37223bf4a3e3c1604be3e3cbb817622102d07)) - Jean SIMARD
+- add a note about `cargo-deduplicate-warnings` - ([d6c6815](https://gitlab.com/woshilapin/cargo-sonar/-/commit/d6c681592c883365a02a36b5e5156424e22f1d76)) - Jean SIMARD
+- Add missing value for `clippy --message-format` - ([2875161](https://gitlab.com/woshilapin/cargo-sonar/-/commit/287516153467e1cb1e13bd493903611bc12e6918)) - Kriskras99
+- add a note about 'rust' support in SonarQube - ([9b99279](https://gitlab.com/woshilapin/cargo-sonar/-/commit/9b99279c75a9e2580eb952f50e039cbb038b598b)) - Jean SIMARD
+#### Style
+- fix some clippy reported errors - ([579429a](https://gitlab.com/woshilapin/cargo-sonar/-/commit/579429ae6cb5e5b07a0f1c8986aa9906d4022e4e)) - Jean SIMARD
+
+- - -
+
 ## [1.3.0](https://gitlab.com/woshilapin/cargo-sonar/-/compare/2edd13cf56336af585a4efd2f94455dd41832eca..1.3.0) - 2025-01-07
 #### Bug Fixes
 - remove minor clippy lints - ([19338b6](https://gitlab.com/woshilapin/cargo-sonar/-/commit/19338b6b86311fc9f585e34507d9a4c427670e11)) - Jean SIMARD

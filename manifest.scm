@@ -6,11 +6,15 @@
              (gnu packages commencement)
              (gnu packages llvm)
              (gnu packages mold)
+             (gnu packages nss)
+             (gnu packages tls)
              (gnu packages rust))
 
 (packages->manifest (list clang
                           gcc-toolchain-14
-                          mold
+                          mold-wrapper
+                          nss-certs
+                          openssl
                           `(,rust "out")
                           `(,rust "cargo")
                           `(,rust "rust-src")
